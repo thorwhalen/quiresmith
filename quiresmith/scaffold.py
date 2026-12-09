@@ -12,6 +12,9 @@ Every file the scaffold writes belongs to one of two classes (ADR 0002):
 The template is a folder (``data/template``) whose ``dot-`` prefixed names become
 dot-names, with ``$title``-style placeholders filled by :class:`string.Template`.
 That folder is the ``template=`` seam; Copier is its named replacement.
+
+A ``.gitkeep`` (which only keeps an empty folder in git) is written only into a folder
+that is missing or empty: an adopted folder that already holds files gets none.
 """
 
 from __future__ import annotations
@@ -38,6 +41,8 @@ from .util import (
 __all__ = ["init", "sync", "slugify"]
 
 _TEXT_SUFFIXES = {".md", ".yaml", ".yml", ".json", ".jsonl", ".txt", ""}
+_KEEP_FILE = ".gitkeep"
+_NOT_CONTENT = {".DS_Store"}
 
 
 def slugify(text: str) -> str:
@@ -59,6 +64,11 @@ def _template_files(template: Path):
     for src in sorted(template.rglob("*")):
         if src.is_file() and src.name != ".DS_Store" and "__pycache__" not in src.parts:
             yield src, _target_name(src.relative_to(template))
+
+
+def _has_content(folder: Path) -> bool:
+    """Whether ``folder`` exists and holds anything besides OS litter."""
+    return folder.is_dir() and any(p.name not in _NOT_CONTENT for p in folder.iterdir())
 
 
 def _write_once(dst: Path, text: str, project: Path, dry_run: bool) -> dict:
@@ -106,6 +116,10 @@ def init(
     if not dry_run:
         project.mkdir(parents=True, exist_ok=True)
     for src, rel in _template_files(source):
+        dst = project / rel
+        if rel.name == _KEEP_FILE and not dst.exists() and _has_content(dst.parent):
+            actions.append({"file": rel.as_posix(), "action": "skip"})
+            continue
         raw = src.read_text(encoding="utf-8") if src.suffix in _TEXT_SUFFIXES else None
         if raw is None:
             dst = project / rel

@@ -9,6 +9,14 @@ given at setup). Two sections override package data:
   name replaces the fields it gives, an entry with a new name is added. The project
   never has to copy the package's list.
 
+Two more keys shape the build:
+
+- ``chapters:`` is the reading order, a list of file names in ``chapters/``
+  (:func:`quiresmith.lint.chapter_files`); without it, the book kit's order applies
+  (front-matter ``order``, then natural name order);
+- ``theme:`` is a tokens file (or a stylesheet) for the book kit, relative to the
+  project root (:func:`theme_path`).
+
 Every check takes the merged result through one ``settings`` argument, so a caller
 can also hand one in directly.
 """
@@ -28,6 +36,7 @@ __all__ = [
     "label_set",
     "routes",
     "merge",
+    "theme_path",
 ]
 
 #: The project's own settings file, at its root.
@@ -92,3 +101,20 @@ def routes(
     """``{kind: {to, then}}`` for every label that carries a route."""
     entries = labels if labels is not None else label_set(project)
     return {e["name"]: dict(e["route"]) for e in entries if e.get("route")}
+
+
+def theme_path(project: str | Path, config: dict | None = None) -> Path | None:
+    """The project's ``theme:`` file (relative to the project root), or ``None`` when unset.
+
+    Raises :class:`~quiresmith.util.QuiresmithError` when the file is named but missing.
+    """
+    config = project_config(project) if config is None else config
+    value = config.get("theme")
+    if not value:
+        return None
+    path = Path(project) / str(value)
+    if not path.is_file():
+        raise QuiresmithError(
+            f"`theme:` in {CONFIG_FILE} names a missing file: {value}"
+        )
+    return path

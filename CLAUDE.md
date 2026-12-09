@@ -8,7 +8,7 @@ Map of the code (each module has a docstring; read it before changing the module
 - `team.py`: ADR 0001. Bases in `data/roles/<role>/{agent.md,core.md}`, overlays in a project's `team/overlays/`, the GENERATED stamp line and hand-edit detection, the ledger. `render` never moves a pinned `base_version` (reports `behind`); `upgrade` does.
 - `repomap.py`: `map.yaml` to the tables in `AGENTS.md`, and `map --check`.
 - `claims.py`: ledger data rules and the commit change rule (ADR 0004).
-- `kit.py`: the only module that touches `bindmark` (public names only, pinned `<0.1`). One `bindmark.build` call per edition, `bindmark.lint` findings mapped to quiresmith's shape. bindmark owns the editions format, the cut checks and the output layout.
+- `kit.py`: the only module that touches `bindmark` (public names only, pinned `<0.1`). One `bindmark.build` call per edition, `bindmark.lint` findings and per-chapter stats mapped to quiresmith's shape, `chapter_order` (bindmark's reading order). bindmark owns the editions format, the cut checks, the default chapter order and the output layout; quiresmith adds the project's `chapters:` list and `theme:` (`lint.chapter_plan`, `settings.theme_path`).
 - `_bundled.py`: vendored copy of the `skill` package's `install_bundled` (MIT), used by `install.py`.
 - `labels.py`, `check.py`, `install.py`, `lint.py`, `build.py`: one verb each.
 
