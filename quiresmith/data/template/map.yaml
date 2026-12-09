@@ -1,0 +1,37 @@
+# The single source of this project's map. `quiresmith map` writes the tables
+# in AGENTS.md from it; `quiresmith map --check` compares it with the folders.
+areas:
+  - path: chapters/
+    holds: One Markdown file per chapter; the source of every edition.
+    kinds: [draft, structure]
+    roles: [editor]
+    rules: .claude/rules/chapters.md
+  - path: notes/
+    holds: One note per idea, with a stable id in its front matter.
+    kinds: [idea, research]
+    roles: [researcher]
+    rules: .claude/rules/notes.md
+  - path: sources/
+    holds: sources.json (CSL-JSON, frozen keys); text/ is a local, git-ignored cache of full texts.
+    kinds: [research]
+    roles: [researcher]
+  - path: claims/
+    holds: One ledger per output file; who checked what against which source.
+    kinds: [verify]
+    roles: [verifier]
+    rules: .claude/rules/claims.md
+  - path: figures/
+    holds: One file per figure, named by its stable id, with the source that regenerates it.
+    kinds: [figure]
+    roles: [figure-maker]
+    rules: .claude/rules/figures.md
+  - path: research/
+    holds: Research reports and working material that is not a note.
+    kinds: [research]
+    roles: [researcher]
+  - path: team/
+    holds: The team roster, one overlay per role, and the append-only ledger of changes.
+    kinds: [tooling]
+  - path: build/
+    holds: Rendered editions.
+    generated: true

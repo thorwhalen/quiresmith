@@ -1,0 +1,16 @@
+name: Idea
+description: A thought to keep. Not yet work.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: One idea per issue. Say why it matters.
+    validations:
+      required: true
+  - type: input
+    id: output
+    attributes:
+      label: Output it may belong to
+      description: A chapter or article file, if you know it (for example chapters/03-method.md).

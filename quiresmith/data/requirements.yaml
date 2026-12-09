@@ -1,0 +1,34 @@
+# What `quiresmith check` looks for. `level`: required | recommended | optional.
+- name: python
+  level: required
+  min_version: "3.10"
+  why: "runs quiresmith itself"
+  fix: "https://www.python.org/downloads/"
+- name: git
+  level: required
+  why: "the project is a git repository"
+  fix: "macOS: xcode-select --install; Debian/Ubuntu: sudo apt install git; https://git-scm.com/downloads"
+- name: gh
+  level: required
+  why: "labels, issues and repository creation go through the GitHub command line"
+  fix: "macOS: brew install gh; others: https://cli.github.com/"
+- name: gh-auth
+  level: required
+  why: "gh must be logged in to create labels or repositories"
+  fix: "gh auth login"
+- name: bindmark
+  level: required
+  why: "builds editions and runs the edition and figure checks"
+  fix: "pip install bindmark"
+- name: lychee
+  level: optional
+  why: "faster, fuller link checks"
+  fix: "https://github.com/lycheeverse/lychee#installation"
+- name: vale
+  level: optional
+  why: "house-style prose checks"
+  fix: "https://vale.sh/docs/install"
+- name: mmdc
+  level: optional
+  why: "renders Mermaid diagrams to SVG before the build (needs Node)"
+  fix: "npm install -g @mermaid-js/mermaid-cli"

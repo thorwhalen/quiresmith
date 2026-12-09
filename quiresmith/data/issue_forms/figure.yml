@@ -1,0 +1,22 @@
+name: Figure
+description: Make or fix a figure.
+labels: [figure]
+body:
+  - type: input
+    id: claim
+    attributes:
+      label: The claim the figure supports
+      description: One sentence. It becomes the bold first sentence of the caption.
+    validations:
+      required: true
+  - type: textarea
+    id: sees
+    attributes:
+      label: What it lets the reader see without working it out
+    validations:
+      required: true
+  - type: input
+    id: output
+    attributes:
+      label: Where it goes
+      description: Chapter file and section.

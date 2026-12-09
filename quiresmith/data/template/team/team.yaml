@@ -1,0 +1,4 @@
+# The team roster: each role's mode (base | overlay | fork) and the base
+# version it was last rendered from. Maintained by `quiresmith team render`.
+package: quiresmith
+roles: {}

@@ -1,0 +1,35 @@
+# The label set: the KIND of work an issue is. Progress is the native issue
+# status; the role is derived from the kind through routes.yaml (ADR 0004).
+# `quiresmith labels` creates or updates each label; it never deletes one.
+# A project overrides this file by keeping its own copy at .github/labels.yaml.
+labels:
+  - name: idea
+    color: "fbca04"
+    description: "A thought to keep. Not yet work."
+  - name: research
+    color: "1d76db"
+    description: "Find and read sources; produce notes."
+  - name: verify
+    color: "0e8a16"
+    description: "Check claims against their sources."
+  - name: structure
+    color: "5319e7"
+    description: "Outline, order, splitting or merging of outputs."
+  - name: draft
+    color: "c5def5"
+    description: "Write or revise prose."
+  - name: figure
+    color: "f9d0c4"
+    description: "Make or fix a figure."
+  - name: publish
+    color: "006b75"
+    description: "Build and release an edition or an article."
+  - name: tooling
+    color: "bfdadc"
+    description: "The project's own machinery: map, labels, team, checks."
+  - name: needs-human
+    color: "d93f0b"
+    description: "Waiting on a person, with the reason in the issue."
+  - name: blocked
+    color: "b60205"
+    description: "Blocked by something that is not another issue."

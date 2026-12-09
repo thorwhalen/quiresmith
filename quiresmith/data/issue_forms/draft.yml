@@ -1,0 +1,16 @@
+name: Draft
+description: Write or revise prose.
+labels: [draft]
+body:
+  - type: input
+    id: output
+    attributes:
+      label: Output file
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What to write or change
+    validations:
+      required: true
