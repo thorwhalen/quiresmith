@@ -16,7 +16,8 @@ quiresmith.kit
    .. autosummary::
    
       default_editions_text
+      chapter_order
       build_outputs
-      lint_findings
+      lint_kit
       as_finding
    

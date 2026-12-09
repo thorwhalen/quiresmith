@@ -15,6 +15,9 @@ The template is a folder (`data/template`) whose `dot-` prefixed names become
 dot-names, with `$title`-style placeholders filled by [`string.Template`](https://docs.python.org/3/library/string.html#string.Template).
 That folder is the `template=` seam; Copier is its named replacement.
 
+A `.gitkeep` (which only keeps an empty folder in git) is written only into a folder
+that is missing or empty: an adopted folder that already holds files gets none.
+
 ### Functions
 
 | [`init`](#quiresmith.scaffold.init)([path, title, summary, create_repo, ...])   | Scaffold a project at `path` (new or existing), then [`sync()`](#quiresmith.scaffold.sync) it.   |

@@ -124,8 +124,8 @@ data-aria-dark="Switch to auto color mode">
           <h1>Source code for quiresmith.build</h1><div class="highlight"><pre>
 <span></span><span data-line="1"><span class="sd">"""``quiresmith build``: one edition of the project, rendered by the book kit.</span>
 </span><span data-line="2">
-</span><span data-line="3"><span class="sd">quiresmith gathers what bindmark needs (the chapter files, the title from</span>
-</span><span data-line="4"><span class="sd">``.quiresmith.yaml``, the project's ``editions.yaml``) and hands them to one ``bindmark.build`` call (the ``render=`` seam, default the</span>
+</span><span data-line="3"><span class="sd">quiresmith gathers what bindmark needs (the chapter files in reading order, the</span>
+</span><span data-line="4"><span class="sd">title and ``theme:`` from ``.quiresmith.yaml``, the project's ``editions.yaml``) and hands them to one ``bindmark.build`` call (the ``render=`` seam, default the</span>
 </span><span data-line="5"><span class="sd">:mod:`bindmark` module; see :mod:`quiresmith.kit`), which owns the output layout</span>
 </span><span data-line="6"><span class="sd">``build/&lt;cut&gt;/{human,agent}/``, the private-file skip and the fail-closed cut checks.</span>
 </span><span data-line="7">
@@ -142,7 +142,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="18"><span class="kn">from</span><span class="w"> </span><span class="nn">.claims</span><span class="w"> </span><span class="kn">import</span> <span class="n">check</span> <span class="k">as</span> <span class="n">check_claims</span>
 </span><span data-line="19"><span class="kn">from</span><span class="w"> </span><span class="nn">.kit</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_RENDER</span><span class="p">,</span> <span class="n">EDITION_OUTPUTS</span><span class="p">,</span> <span class="n">build_outputs</span>
 </span><span data-line="20"><span class="kn">from</span><span class="w"> </span><span class="nn">.lint</span><span class="w"> </span><span class="kn">import</span> <span class="n">chapter_files</span>
-</span><span data-line="21"><span class="kn">from</span><span class="w"> </span><span class="nn">.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">project_config</span>
+</span><span data-line="21"><span class="kn">from</span><span class="w"> </span><span class="nn">.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">project_config</span><span class="p">,</span> <span class="n">theme_path</span>
 </span><span data-line="22"><span class="kn">from</span><span class="w"> </span><span class="nn">.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">QuiresmithError</span><span class="p">,</span> <span class="n">read_jsonl</span>
 </span><span data-line="23">
 </span><span data-line="24"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"build"</span><span class="p">,</span> <span class="s2">"EDITIONS"</span><span class="p">,</span> <span class="s2">"CUTS"</span><span class="p">]</span>
@@ -180,26 +180,26 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="54">    <span class="k">if</span> <span class="n">cut</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">CUTS</span><span class="p">:</span>
 </span><span data-line="55">        <span class="k">raise</span> <span class="n">QuiresmithError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cut must be one of </span><span class="si">{</span><span class="n">CUTS</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">cut</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 </span><span data-line="56">    <span class="n">project</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
-</span><span data-line="57">    <span class="n">chapters</span> <span class="o">=</span> <span class="n">chapter_files</span><span class="p">(</span><span class="n">project</span><span class="p">)</span>
-</span><span data-line="58">    <span class="k">if</span> <span class="ow">not</span> <span class="n">chapters</span><span class="p">:</span>
-</span><span data-line="59">        <span class="k">raise</span> <span class="n">QuiresmithError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no chapters in </span><span class="si">{</span><span class="n">project</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s1">'chapters'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="60">    <span class="n">rows</span> <span class="o">=</span> <span class="n">_claim_rows</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">chapters</span><span class="p">)</span>
-</span><span data-line="61">    <span class="n">counts</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="62">        <span class="n">s</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">)</span> <span class="o">==</span> <span class="n">s</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"unchecked"</span><span class="p">,</span> <span class="s2">"unsupported"</span><span class="p">)</span>
-</span><span data-line="63">    <span class="p">}</span>
-</span><span data-line="64">    <span class="k">if</span> <span class="n">cut</span> <span class="o">==</span> <span class="s2">"public"</span><span class="p">:</span>
-</span><span data-line="65">        <span class="k">if</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"unsupported"</span><span class="p">]:</span>
-</span><span data-line="66">            <span class="n">bad</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
-</span><span data-line="67">                <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"?"</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"unsupported"</span>
-</span><span data-line="68">            <span class="p">)</span>
-</span><span data-line="69">            <span class="k">raise</span> <span class="n">QuiresmithError</span><span class="p">(</span>
-</span><span data-line="70">                <span class="sa">f</span><span class="s2">"the public cut is refused: unsupported claims </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">bad</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-</span><span data-line="71">            <span class="p">)</span>
-</span><span data-line="72">        <span class="k">if</span> <span class="ow">not</span> <span class="n">check_claims</span><span class="p">(</span><span class="n">project</span><span class="p">)[</span><span class="s2">"ok"</span><span class="p">]:</span>
-</span><span data-line="73">            <span class="k">raise</span> <span class="n">QuiresmithError</span><span class="p">(</span>
-</span><span data-line="74">                <span class="s2">"the public cut is refused: `quiresmith claims check` reports errors"</span>
-</span><span data-line="75">            <span class="p">)</span>
-</span><span data-line="76">    <span class="n">config</span> <span class="o">=</span> <span class="n">project_config</span><span class="p">(</span><span class="n">project</span><span class="p">)</span>
+</span><span data-line="57">    <span class="n">config</span> <span class="o">=</span> <span class="n">project_config</span><span class="p">(</span><span class="n">project</span><span class="p">)</span>
+</span><span data-line="58">    <span class="n">chapters</span> <span class="o">=</span> <span class="n">chapter_files</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+</span><span data-line="59">    <span class="k">if</span> <span class="ow">not</span> <span class="n">chapters</span><span class="p">:</span>
+</span><span data-line="60">        <span class="k">raise</span> <span class="n">QuiresmithError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no chapters in </span><span class="si">{</span><span class="n">project</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s1">'chapters'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="61">    <span class="n">rows</span> <span class="o">=</span> <span class="n">_claim_rows</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">chapters</span><span class="p">)</span>
+</span><span data-line="62">    <span class="n">counts</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="63">        <span class="n">s</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">)</span> <span class="o">==</span> <span class="n">s</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"unchecked"</span><span class="p">,</span> <span class="s2">"unsupported"</span><span class="p">)</span>
+</span><span data-line="64">    <span class="p">}</span>
+</span><span data-line="65">    <span class="k">if</span> <span class="n">cut</span> <span class="o">==</span> <span class="s2">"public"</span><span class="p">:</span>
+</span><span data-line="66">        <span class="k">if</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"unsupported"</span><span class="p">]:</span>
+</span><span data-line="67">            <span class="n">bad</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+</span><span data-line="68">                <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"?"</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"unsupported"</span>
+</span><span data-line="69">            <span class="p">)</span>
+</span><span data-line="70">            <span class="k">raise</span> <span class="n">QuiresmithError</span><span class="p">(</span>
+</span><span data-line="71">                <span class="sa">f</span><span class="s2">"the public cut is refused: unsupported claims </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">bad</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="72">            <span class="p">)</span>
+</span><span data-line="73">        <span class="k">if</span> <span class="ow">not</span> <span class="n">check_claims</span><span class="p">(</span><span class="n">project</span><span class="p">)[</span><span class="s2">"ok"</span><span class="p">]:</span>
+</span><span data-line="74">            <span class="k">raise</span> <span class="n">QuiresmithError</span><span class="p">(</span>
+</span><span data-line="75">                <span class="s2">"the public cut is refused: `quiresmith claims check` reports errors"</span>
+</span><span data-line="76">            <span class="p">)</span>
 </span><span data-line="77">    <span class="n">result</span> <span class="o">=</span> <span class="n">build_outputs</span><span class="p">(</span>
 </span><span data-line="78">        <span class="n">chapters</span><span class="p">,</span>
 </span><span data-line="79">        <span class="n">out_dir</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="k">if</span> <span class="n">out</span> <span class="k">else</span> <span class="n">project</span> <span class="o">/</span> <span class="s2">"build"</span> <span class="o">/</span> <span class="n">cut</span><span class="p">,</span>
@@ -208,9 +208,10 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="82">        <span class="n">title</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">project</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
 </span><span data-line="83">        <span class="n">summary</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"summary"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
 </span><span data-line="84">        <span class="n">editions</span><span class="o">=</span><span class="n">project</span> <span class="o">/</span> <span class="s2">"editions.yaml"</span><span class="p">,</span>
-</span><span data-line="85">        <span class="n">render</span><span class="o">=</span><span class="n">render</span><span class="p">,</span>
-</span><span data-line="86">    <span class="p">)</span>
-</span><span data-line="87">    <span class="k">return</span> <span class="p">{</span><span class="s2">"ok"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"claims"</span><span class="p">:</span> <span class="n">counts</span><span class="p">,</span> <span class="o">**</span><span class="n">result</span><span class="p">}</span></div>
+</span><span data-line="85">        <span class="n">theme</span><span class="o">=</span><span class="n">theme_path</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">config</span><span class="p">),</span>
+</span><span data-line="86">        <span class="n">render</span><span class="o">=</span><span class="n">render</span><span class="p">,</span>
+</span><span data-line="87">    <span class="p">)</span>
+</span><span data-line="88">    <span class="k">return</span> <span class="p">{</span><span class="s2">"ok"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"claims"</span><span class="p">:</span> <span class="n">counts</span><span class="p">,</span> <span class="o">**</span><span class="n">result</span><span class="p">}</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -239,7 +240,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="../../_static/documentation_options.js?v=47de8214"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

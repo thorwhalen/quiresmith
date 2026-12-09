@@ -11,6 +11,14 @@ given at setup). Two sections override package data:
   name replaces the fields it gives, an entry with a new name is added. The project
   never has to copy the package’s list.
 
+Two more keys shape the build:
+
+- `chapters:` is the reading order, a list of file names in `chapters/`
+  (`quiresmith.lint.chapter_files()`); without it, the book kit’s order applies
+  (front-matter `order`, then natural name order);
+- `theme:` is a tokens file (or a stylesheet) for the book kit, relative to the
+  project root ([`theme_path()`](#quiresmith.settings.theme_path)).
+
 Every check takes the merged result through one `settings` argument, so a caller
 can also hand one in directly.
 
@@ -21,12 +29,13 @@ can also hand one in directly.
 
 ### Functions
 
-| [`project_config`](#quiresmith.settings.project_config)(project)   | The project's `.quiresmith.yaml` as a mapping (empty when there is none).            |
-|----------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
-| [`load_settings`](#quiresmith.settings.load_settings)([project])  | The check settings: `data/checks.yaml` with the project's `checks:` over it.         |
-| [`label_set`](#quiresmith.settings.label_set)([project])      | The kinds of work: the package's labels merged by name with the project's `labels:`. |
-| [`routes`](#quiresmith.settings.routes)([project, labels]) | `{kind: {to, then}}` for every label that carries a route.                           |
-| [`merge`](#quiresmith.settings.merge)(base, over)         | `over` laid over `base`: mappings merge key by key, anything else is replaced.       |
+| [`project_config`](#quiresmith.settings.project_config)(project)       | The project's `.quiresmith.yaml` as a mapping (empty when there is none).            |
+|--------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| [`load_settings`](#quiresmith.settings.load_settings)([project])      | The check settings: `data/checks.yaml` with the project's `checks:` over it.         |
+| [`label_set`](#quiresmith.settings.label_set)([project])          | The kinds of work: the package's labels merged by name with the project's `labels:`. |
+| [`routes`](#quiresmith.settings.routes)([project, labels])     | `{kind: {to, then}}` for every label that carries a route.                           |
+| [`merge`](#quiresmith.settings.merge)(base, over)             | `over` laid over `base`: mappings merge key by key, anything else is replaced.       |
+| [`theme_path`](#quiresmith.settings.theme_path)(project[, config]) | The project's `theme:` file (relative to the project root), or `None` when unset.    |
 
 ### quiresmith.settings.CONFIG_FILE *= '.quiresmith.yaml'*
 
@@ -76,3 +85,12 @@ The project’s `.quiresmith.yaml` as a mapping (empty when there is none).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### quiresmith.settings.theme_path(project, config=None)
+
+The project’s `theme:` file (relative to the project root), or `None` when unset.
+
+Raises [`QuiresmithError`](quiresmith.util.html.md#quiresmith.util.QuiresmithError) when the file is named but missing.
+
+* **Return type:**
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`None`](https://docs.python.org/3/builtins/constants.html#None)

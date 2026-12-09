@@ -219,7 +219,7 @@ data-aria-dark="Switch to auto color mode">
 <td><p>The claim ledger’s rules; <code class="docutils literal notranslate"><span class="pre">--commit</span> <span class="pre">REV</span></code> checks a commit against the change rule</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">lint</span></code></p></td>
-<td><p>Notes (ids, links, orphans, citations), claims, and editions and figures through the book kit</p></td>
+<td><p>Chapter order, notes (ids, links, orphans, citations; code is skipped), claims, and editions, figures and in-page anchors through the book kit, with its statistics per chapter (visible words, figures, longest run without a visual)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">build</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">--edition</span> <span class="pre">human|agent</span></code>, <code class="docutils literal notranslate"><span class="pre">--cut</span> <span class="pre">full|public</span></code>, rendered by the book kit <a class="reference external" href="https://github.com/thorwhalen/bindmark">bindmark</a></p></td>
@@ -253,14 +253,19 @@ data-aria-dark="Switch to auto color mode">
 <h2>Design<a class="headerlink" href="#design" title="Link to this heading">#</a></h2>
 <p>The decisions and the research behind them are in <a class="reference external" href="https://github.com/thorwhalen/quiresmith/tree/HEAD/docs/adr"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/adr/</span></code></span></a> and <a class="reference external" href="https://github.com/thorwhalen/quiresmith/tree/HEAD/docs/research/general"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/research/general/</span></code></span></a>. What is deliberately not in this release, and the gaps filed for neighbouring tools, is in <a class="reference external" href="https://github.com/thorwhalen/quiresmith/blob/HEAD/docs/next.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/next.md</span></code></span></a>.</p>
 <p>Seams (one keyword argument each, a working default, a named replacement): <code class="docutils literal notranslate"><span class="pre">render=</span></code> (the book kit for <code class="docutils literal notranslate"><span class="pre">build</span></code> and <code class="docutils literal notranslate"><span class="pre">lint</span></code>: bindmark; Pandoc, Typst or Quarto), <code class="docutils literal notranslate"><span class="pre">runner=</span></code> (the <code class="docutils literal notranslate"><span class="pre">gh</span></code> command line; a GitHub MCP server), <code class="docutils literal notranslate"><span class="pre">template=</span></code> (the built-in template folder; Copier), <code class="docutils literal notranslate"><span class="pre">install=</span></code> (a copy into each Claude home; a Claude Code plugin). v1 has no typeset PDF and no EPUB.</p>
-<p>Settings: a project’s <code class="docutils literal notranslate"><span class="pre">.quiresmith.yaml</span></code> may hold <code class="docutils literal notranslate"><span class="pre">checks:</span></code> (laid key by key over the package’s thresholds; its <code class="docutils literal notranslate"><span class="pre">figures:</span></code> section goes to bindmark’s figure lint) and <code class="docutils literal notranslate"><span class="pre">labels:</span></code> (merged by name with the package’s label list, which is also the routing table and the issue forms).</p>
+<p>Settings: a project’s <code class="docutils literal notranslate"><span class="pre">.quiresmith.yaml</span></code> may hold <code class="docutils literal notranslate"><span class="pre">checks:</span></code> (laid key by key over the package’s thresholds; its <code class="docutils literal notranslate"><span class="pre">figures:</span></code> section goes to bindmark’s figure lint), <code class="docutils literal notranslate"><span class="pre">labels:</span></code> (merged by name with the package’s label list, which is also the routing table and the issue forms), and two keys for the build:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nt">chapters</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">preface.md</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">ch1-tides.md</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">ch2-pools.md</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># reading order; optional</span>
+</span><span data-line="2"><span class="nt">theme</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">theme.yaml</span><span class="w">        </span><span class="c1"># bindmark tokens file (light, dark, fonts, css); optional</span>
+</span></pre></div>
+</div>
+<p>Without <code class="docutils literal notranslate"><span class="pre">chapters:</span></code>, chapters are read in the book kit’s order: a numeric front-matter <code class="docutils literal notranslate"><span class="pre">order</span></code> first, then natural name order (<code class="docutils literal notranslate"><span class="pre">ch2</span></code> before <code class="docutils literal notranslate"><span class="pre">ch10</span></code>). With it, the listed files come first and any other chapter follows, with a lint warning. The theme’s <code class="docutils literal notranslate"><span class="pre">css</span></code> extends bindmark’s default stylesheet (<code class="docutils literal notranslate"><span class="pre">replace_css:</span> <span class="pre">true</span></code> replaces it); <code class="docutils literal notranslate"><span class="pre">lint</span></code> uses the theme’s colours for the figure colour check.</p>
 <p class="epythet-aggregates">This documentation as a single file: <a href="quiresmith.md">quiresmith.md</a> (Markdown, for agents).</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-09 10:13 UTC from <a href="https://github.com/thorwhalen/quiresmith/commit/c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa">c87cd5a</a> (main) · quiresmith 0.0.2 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-09 11:00 UTC from <a href="https://github.com/thorwhalen/quiresmith/commit/372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82">372a36d</a> (main) · quiresmith 0.0.3 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -295,7 +300,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="_static/documentation_options.js?v=47de8214"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

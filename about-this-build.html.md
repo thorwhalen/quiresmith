@@ -2,18 +2,16 @@
 
 # About this build
 
-This documentation was built on **2026-12-09 10:13 UTC** from commit <a href="https://github.com/thorwhalen/quiresmith/commit/c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa"><code>c87cd5a</code></a> on branch <code>main</code>, for **quiresmith 0.0.2** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-09 11:00 UTC** from commit <a href="https://github.com/thorwhalen/quiresmith/commit/372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82"><code>372a36d</code></a> on branch <code>main</code>, for **quiresmith 0.0.3** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.2) is behind the latest release on PyPI (0.0.3): `pip install quiresmith` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/quiresmith/commit/c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa"><code>c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/quiresmith/commit/372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82"><code>372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -24,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/quiresmith</code>                                                          |
-| Run          | <a href="https://github.com/thorwhalen/quiresmith/actions/runs/48278660739">48278660739</a> |
+| Run          | <a href="https://github.com/thorwhalen/quiresmith/actions/runs/48286727014">48286727014</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa</code> (in the history of the built commit)  |
+| Event commit | <code>372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -51,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/quiresmith/0.0.3/">0.0.3</a>, newer than the documented version (0.0.2).
+Latest release: <a href="https://pypi.org/project/quiresmith/0.0.3/">0.0.3</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/quiresmith && cd quiresmith
-git checkout c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa
+git checkout 372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

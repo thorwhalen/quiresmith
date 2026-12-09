@@ -19,4 +19,5 @@ quiresmith.settings
       label_set
       routes
       merge
+      theme_path
    

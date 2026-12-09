@@ -415,7 +415,9 @@ list does not know (<code class="docutils literal notranslate"><span class="pre"
 <span class="sig-prename descclassname"><span class="pre">quiresmith.</span></span><span class="sig-name descname"><span class="pre">lint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'.'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">settings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">render</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;module</span> <span class="pre">'bindmark'</span> <span class="pre">from</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/bindmark/__init__.py'&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/lint.html#lint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.lint" title="Link to this definition">#</a></dt>
 <dd><p>Run every check on the project at <code class="docutils literal notranslate"><span class="pre">path</span></code> and return one report.</p>
 <p><code class="docutils literal notranslate"><span class="pre">render</span></code> is the book kit (default bindmark); its <code class="docutils literal notranslate"><span class="pre">lint</span></code> gets the settings’
-<code class="docutils literal notranslate"><span class="pre">figures:</span></code> section as <code class="docutils literal notranslate"><span class="pre">thresholds</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">figures:</span></code> section as <code class="docutils literal notranslate"><span class="pre">thresholds</span></code> and the project’s <code class="docutils literal notranslate"><span class="pre">theme:</span></code>. The report
+holds the findings and, under <code class="docutils literal notranslate"><span class="pre">chapters</span></code>, the kit’s statistics for each chapter
+in reading order (<code class="docutils literal notranslate"><span class="pre">{&quot;file&quot;,</span> <span class="pre">&quot;stats&quot;}</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
@@ -613,7 +615,7 @@ broken anchor is held on its old file and old version; the others still move.</p
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="../_static/documentation_options.js?v=47de8214"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -1,4 +1,4 @@
-> built 2026-12-09 10:13 UTC from c87cd5a (main) · quiresmith 0.0.2. Details: build_info.json
+> built 2026-12-09 11:00 UTC from 372a36d (main) · quiresmith 0.0.3. Details: build_info.json
 
 # index.html.md
 
@@ -35,18 +35,18 @@ Or just tell Claude Code “I want to write a book about tide pools”: the `qui
 
 ## Commands
 
-| Command                                                           | Does                                                                                                                                                                                   |
-|-------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `quiresmith check`                                                | Is this machine ready? Each missing piece comes with its install command                                                                                                               |
-| `quiresmith init [PATH]`                                          | Lay out a new project, or adopt an existing folder: never moves or overwrites a file. `--create-repo` also runs `gh repo create --private`                                             |
-| `quiresmith sync [PATH]`                                          | Regenerate every tool-owned file (map tables, issue forms, agents, skills, the verifier’s guard)                                                                                       |
-| `quiresmith labels [PATH]`                                        | Create or update the labels (`gh label create --force`); `--dry-run` prints the commands                                                                                               |
-| `quiresmith map [PATH]`                                           | Write the map tables into `AGENTS.md`; `--check` compares map, folders and file                                                                                                        |
-| `quiresmith team render` / `upgrade` / `check` / `add` / `retire` | Render the team (a role pinned to an older version is reported `behind` and kept); move it to the installed base; report hand edits and broken anchors; add or retire one overlay item |
-| `quiresmith claims check`                                         | The claim ledger’s rules; `--commit REV` checks a commit against the change rule                                                                                                       |
-| `quiresmith lint`                                                 | Notes (ids, links, orphans, citations), claims, and editions and figures through the book kit                                                                                          |
-| `quiresmith build`                                                | `--edition human|agent`, `--cut full|public`, rendered by the book kit [bindmark](https://github.com/thorwhalen/bindmark)                                                              |
-| `quiresmith install-skills`                                       | Put the `quiresmith-setup` skill in your Claude Code home                                                                                                                              |
+| Command                                                           | Does                                                                                                                                                                                                                                   |
+|-------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `quiresmith check`                                                | Is this machine ready? Each missing piece comes with its install command                                                                                                                                                               |
+| `quiresmith init [PATH]`                                          | Lay out a new project, or adopt an existing folder: never moves or overwrites a file. `--create-repo` also runs `gh repo create --private`                                                                                             |
+| `quiresmith sync [PATH]`                                          | Regenerate every tool-owned file (map tables, issue forms, agents, skills, the verifier’s guard)                                                                                                                                       |
+| `quiresmith labels [PATH]`                                        | Create or update the labels (`gh label create --force`); `--dry-run` prints the commands                                                                                                                                               |
+| `quiresmith map [PATH]`                                           | Write the map tables into `AGENTS.md`; `--check` compares map, folders and file                                                                                                                                                        |
+| `quiresmith team render` / `upgrade` / `check` / `add` / `retire` | Render the team (a role pinned to an older version is reported `behind` and kept); move it to the installed base; report hand edits and broken anchors; add or retire one overlay item                                                 |
+| `quiresmith claims check`                                         | The claim ledger’s rules; `--commit REV` checks a commit against the change rule                                                                                                                                                       |
+| `quiresmith lint`                                                 | Chapter order, notes (ids, links, orphans, citations; code is skipped), claims, and editions, figures and in-page anchors through the book kit, with its statistics per chapter (visible words, figures, longest run without a visual) |
+| `quiresmith build`                                                | `--edition human|agent`, `--cut full|public`, rendered by the book kit [bindmark](https://github.com/thorwhalen/bindmark)                                                                                                              |
+| `quiresmith install-skills`                                       | Put the `quiresmith-setup` skill in your Claude Code home                                                                                                                                                                              |
 
 Every command prints JSON and exits non-zero when its report is not ok.
 
@@ -74,7 +74,14 @@ The decisions and the research behind them are in [`docs/adr/`]() and [`docs/res
 
 Seams (one keyword argument each, a working default, a named replacement): `render=` (the book kit for `build` and `lint`: bindmark; Pandoc, Typst or Quarto), `runner=` (the `gh` command line; a GitHub MCP server), `template=` (the built-in template folder; Copier), `install=` (a copy into each Claude home; a Claude Code plugin). v1 has no typeset PDF and no EPUB.
 
-Settings: a project’s `.quiresmith.yaml` may hold `checks:` (laid key by key over the package’s thresholds; its `figures:` section goes to bindmark’s figure lint) and `labels:` (merged by name with the package’s label list, which is also the routing table and the issue forms).
+Settings: a project’s `.quiresmith.yaml` may hold `checks:` (laid key by key over the package’s thresholds; its `figures:` section goes to bindmark’s figure lint), `labels:` (merged by name with the package’s label list, which is also the routing table and the issue forms), and two keys for the build:
+
+```yaml
+chapters: [preface.md, ch1-tides.md, ch2-pools.md]   # reading order; optional
+theme: theme.yaml        # bindmark tokens file (light, dark, fonts, css); optional
+```
+
+Without `chapters:`, chapters are read in the book kit’s order: a numeric front-matter `order` first, then natural name order (`ch2` before `ch10`). With it, the listed files come first and any other chapter follows, with a lint warning. The theme’s `css` extends bindmark’s default stylesheet (`replace_css: true` replaces it); `lint` uses the theme’s colours for the figure colour check.
 
 <p class="epythet-aggregates">This documentation as a single file: <a href="quiresmith.md">quiresmith.md</a> (Markdown, for agents).</p>
 
@@ -337,7 +344,9 @@ list does not know (`unknown`; reported, never deleted).
 Run every check on the project at `path` and return one report.
 
 `render` is the book kit (default bindmark); its `lint` gets the settings’
-`figures:` section as `thresholds`.
+`figures:` section as `thresholds` and the project’s `theme:`. The report
+holds the findings and, under `chapters`, the kit’s statistics for each chapter
+in reading order (`{"file", "stats"}`).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -499,10 +508,11 @@ The one place quiresmith talks to the book kit, `bindmark`.
 
 `build` and the edition, cut and figure parts of `lint` are bindmark’s work
 (ADR 0002, decision 4). quiresmith finds the project’s chapters, title, summary,
-`editions.yaml` and figure thresholds, and makes one call. Which chapters a cut
+`editions.yaml`, theme and figure thresholds, and makes one call. Which chapters a cut
 holds, the private-file skip, the fail-closed checks before any write, the remnant
 scan and the output layout (`build/<cut>/human/`, `build/<cut>/agent/`) are all
-bindmark’s.
+bindmark’s, and so is the default reading order of a folder of chapters
+([`chapter_order()`](_autosummary/quiresmith.kit.html.md#quiresmith.kit.chapter_order): front-matter `order`, then natural name order).
 
 The `render=` seam of `quiresmith.build.build()` and `quiresmith.lint.lint()`
 is any object with bindmark’s `build` and `lint` functions; its default is the
@@ -516,11 +526,12 @@ is any object with bindmark’s `build` and `lint` functions; its default is the
 
 ### Functions
 
-| [`default_editions_text`](_autosummary/quiresmith.kit.html.md#quiresmith.kit.default_editions_text)()                        | The editions file a new project starts from: bindmark's own (bindmark owns the format).   |
-|-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| [`build_outputs`](_autosummary/quiresmith.kit.html.md#quiresmith.kit.build_outputs)(chapters, \*, out_dir, cut, ...) | One `render.build` call for an edition (or all outputs); paths returned as strings.       |
-| [`lint_findings`](_autosummary/quiresmith.kit.html.md#quiresmith.kit.lint_findings)(chapters, \*, project[, ...])    | Edition, cut and figure findings for the chapters, from `render.lint`.                    |
-| [`as_finding`](_autosummary/quiresmith.kit.html.md#quiresmith.kit.as_finding)(f)                                  | A bindmark finding (code, severity, path, line, message, section) in quiresmith's shape.  |
+| [`default_editions_text`](_autosummary/quiresmith.kit.html.md#quiresmith.kit.default_editions_text)()                          | The editions file a new project starts from: bindmark's own (bindmark owns the format).   |
+|---------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| [`chapter_order`](_autosummary/quiresmith.kit.html.md#quiresmith.kit.chapter_order)(folder)                            | The chapter files of `folder` in bindmark's reading order; empty when there are none.     |
+| [`build_outputs`](_autosummary/quiresmith.kit.html.md#quiresmith.kit.build_outputs)(chapters, \*, out_dir, cut, ...)   | One `render.build` call for an edition (or all outputs); paths returned as strings.       |
+| [`lint_kit`](_autosummary/quiresmith.kit.html.md#quiresmith.kit.lint_kit)(chapters, \*, project[, editions, ...]) | Edition, cut and figure checks of the chapters, from `render.lint`.                       |
+| [`as_finding`](_autosummary/quiresmith.kit.html.md#quiresmith.kit.as_finding)(f)                                    | A bindmark finding (code, severity, path, line, message, section) in quiresmith's shape.  |
 
 ### quiresmith.kit.DEFAULT_RENDER *= <module 'bindmark' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/bindmark/_\_init_\_.py'>*
 
@@ -546,12 +557,25 @@ A bindmark finding (code, severity, path, line, message, section) in quiresmith�
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.kit.build_outputs(chapters, \*, out_dir, cut, edition, title, summary='', editions=None, render=<module 'bindmark' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/bindmark/_\_init_\_.py'>)
+### quiresmith.kit.build_outputs(chapters, \*, out_dir, cut, edition, title, summary='', editions=None, theme=None, render=<module 'bindmark' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/bindmark/_\_init_\_.py'>)
 
 One `render.build` call for an edition (or all outputs); paths returned as strings.
 
+`theme` is a tokens file or stylesheet (bindmark’s `theme=`); `None` is the
+kit’s built-in theme.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### quiresmith.kit.chapter_order(folder)
+
+The chapter files of `folder` in bindmark’s reading order; empty when there are none.
+
+Front-matter `order` first, then natural name order (`ch2` before `ch10`);
+`README.md` and names starting with `_` or `.` are not chapters.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
 ### quiresmith.kit.default_editions_text()
 
@@ -560,12 +584,17 @@ The editions file a new project starts from: bindmark’s own (bindmark owns the
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### quiresmith.kit.lint_findings(chapters, \*, project, editions=None, thresholds=None, render=<module 'bindmark' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/bindmark/_\_init_\_.py'>)
+### quiresmith.kit.lint_kit(chapters, \*, project, editions=None, thresholds=None, theme=None, render=<module 'bindmark' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/bindmark/_\_init_\_.py'>)
 
-Edition, cut and figure findings for the chapters, from `render.lint`.
+Edition, cut and figure checks of the chapters, from `render.lint`.
+
+Returns `{"findings": [...], "chapters": [{"file", "stats"}, ...]}`: the findings
+in quiresmith’s shape, and the kit’s per-chapter statistics (visible words,
+figures, figures per 1000 words, longest run without a visual, …) in chapter
+order, with project-relative POSIX paths.
 
 * **Return type:**
-  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
 
 # _autosummary/quiresmith.repomap.html.md
@@ -664,6 +693,9 @@ The template is a folder (`data/template`) whose `dot-` prefixed names become
 dot-names, with `$title`-style placeholders filled by [`string.Template`](https://docs.python.org/3/library/string.html#string.Template).
 That folder is the `template=` seam; Copier is its named replacement.
 
+A `.gitkeep` (which only keeps an empty folder in git) is written only into a folder
+that is missing or empty: an adopted folder that already holds files gets none.
+
 ### Functions
 
 | [`init`](_autosummary/quiresmith.scaffold.html.md#quiresmith.scaffold.init)([path, title, summary, create_repo, ...])   | Scaffold a project at `path` (new or existing), then [`sync()`](_autosummary/quiresmith.scaffold.html.md#quiresmith.scaffold.sync) it.   |
@@ -721,6 +753,14 @@ given at setup). Two sections override package data:
   name replaces the fields it gives, an entry with a new name is added. The project
   never has to copy the package’s list.
 
+Two more keys shape the build:
+
+- `chapters:` is the reading order, a list of file names in `chapters/`
+  (`quiresmith.lint.chapter_files()`); without it, the book kit’s order applies
+  (front-matter `order`, then natural name order);
+- `theme:` is a tokens file (or a stylesheet) for the book kit, relative to the
+  project root ([`theme_path()`](_autosummary/quiresmith.settings.html.md#quiresmith.settings.theme_path)).
+
 Every check takes the merged result through one `settings` argument, so a caller
 can also hand one in directly.
 
@@ -731,12 +771,13 @@ can also hand one in directly.
 
 ### Functions
 
-| [`project_config`](_autosummary/quiresmith.settings.html.md#quiresmith.settings.project_config)(project)   | The project's `.quiresmith.yaml` as a mapping (empty when there is none).            |
-|----------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
-| [`load_settings`](_autosummary/quiresmith.settings.html.md#quiresmith.settings.load_settings)([project])  | The check settings: `data/checks.yaml` with the project's `checks:` over it.         |
-| [`label_set`](_autosummary/quiresmith.settings.html.md#quiresmith.settings.label_set)([project])      | The kinds of work: the package's labels merged by name with the project's `labels:`. |
-| [`routes`](_autosummary/quiresmith.settings.html.md#quiresmith.settings.routes)([project, labels]) | `{kind: {to, then}}` for every label that carries a route.                           |
-| [`merge`](_autosummary/quiresmith.settings.html.md#quiresmith.settings.merge)(base, over)         | `over` laid over `base`: mappings merge key by key, anything else is replaced.       |
+| [`project_config`](_autosummary/quiresmith.settings.html.md#quiresmith.settings.project_config)(project)       | The project's `.quiresmith.yaml` as a mapping (empty when there is none).            |
+|--------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| [`load_settings`](_autosummary/quiresmith.settings.html.md#quiresmith.settings.load_settings)([project])      | The check settings: `data/checks.yaml` with the project's `checks:` over it.         |
+| [`label_set`](_autosummary/quiresmith.settings.html.md#quiresmith.settings.label_set)([project])          | The kinds of work: the package's labels merged by name with the project's `labels:`. |
+| [`routes`](_autosummary/quiresmith.settings.html.md#quiresmith.settings.routes)([project, labels])     | `{kind: {to, then}}` for every label that carries a route.                           |
+| [`merge`](_autosummary/quiresmith.settings.html.md#quiresmith.settings.merge)(base, over)             | `over` laid over `base`: mappings merge key by key, anything else is replaced.       |
+| [`theme_path`](_autosummary/quiresmith.settings.html.md#quiresmith.settings.theme_path)(project[, config]) | The project's `theme:` file (relative to the project root), or `None` when unset.    |
 
 ### quiresmith.settings.CONFIG_FILE *= '.quiresmith.yaml'*
 
@@ -786,6 +827,15 @@ The project’s `.quiresmith.yaml` as a mapping (empty when there is none).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### quiresmith.settings.theme_path(project, config=None)
+
+The project’s `theme:` file (relative to the project root), or `None` when unset.
+
+Raises [`QuiresmithError`](_autosummary/quiresmith.util.html.md#quiresmith.util.QuiresmithError) when the file is named but missing.
+
+* **Return type:**
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 
 # _autosummary/quiresmith.team.html.md
@@ -1214,18 +1264,16 @@ The current UTC time, to the second, ISO 8601 with a `Z`.
 
 # About this build
 
-This documentation was built on **2026-12-09 10:13 UTC** from commit <a href="https://github.com/thorwhalen/quiresmith/commit/c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa"><code>c87cd5a</code></a> on branch <code>main</code>, for **quiresmith 0.0.2** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-09 11:00 UTC** from commit <a href="https://github.com/thorwhalen/quiresmith/commit/372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82"><code>372a36d</code></a> on branch <code>main</code>, for **quiresmith 0.0.3** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.2) is behind the latest release on PyPI (0.0.3): `pip install quiresmith` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/quiresmith/commit/c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa"><code>c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/quiresmith/commit/372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82"><code>372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -1236,9 +1284,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/quiresmith</code>                                                          |
-| Run          | <a href="https://github.com/thorwhalen/quiresmith/actions/runs/48278660739">48278660739</a> |
+| Run          | <a href="https://github.com/thorwhalen/quiresmith/actions/runs/48286727014">48286727014</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa</code> (in the history of the built commit)  |
+| Event commit | <code>372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -1263,13 +1311,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/quiresmith/0.0.3/">0.0.3</a>, newer than the documented version (0.0.2).
+Latest release: <a href="https://pypi.org/project/quiresmith/0.0.3/">0.0.3</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/quiresmith && cd quiresmith
-git checkout c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa
+git checkout 372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

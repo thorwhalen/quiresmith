@@ -96,8 +96,9 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#quiresmith.kit.EDITION_OUTPUTS"><code class="docutils literal notranslate"><span class="pre">EDITION_OUTPUTS</span></code></a></li>
 <li><a class="reference internal" href="#quiresmith.kit.as_finding"><code class="docutils literal notranslate"><span class="pre">as_finding()</span></code></a></li>
 <li><a class="reference internal" href="#quiresmith.kit.build_outputs"><code class="docutils literal notranslate"><span class="pre">build_outputs()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.kit.chapter_order"><code class="docutils literal notranslate"><span class="pre">chapter_order()</span></code></a></li>
 <li><a class="reference internal" href="#quiresmith.kit.default_editions_text"><code class="docutils literal notranslate"><span class="pre">default_editions_text()</span></code></a></li>
-<li><a class="reference internal" href="#quiresmith.kit.lint_findings"><code class="docutils literal notranslate"><span class="pre">lint_findings()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.kit.lint_kit"><code class="docutils literal notranslate"><span class="pre">lint_kit()</span></code></a></li>
 </ul>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
@@ -141,10 +142,11 @@ data-aria-dark="Switch to auto color mode">
 <p>The one place quiresmith talks to the book kit, <code class="docutils literal notranslate"><span class="pre">bindmark</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">build</span></code> and the edition, cut and figure parts of <code class="docutils literal notranslate"><span class="pre">lint</span></code> are bindmark’s work
 (ADR 0002, decision 4). quiresmith finds the project’s chapters, title, summary,
-<code class="docutils literal notranslate"><span class="pre">editions.yaml</span></code> and figure thresholds, and makes one call. Which chapters a cut
+<code class="docutils literal notranslate"><span class="pre">editions.yaml</span></code>, theme and figure thresholds, and makes one call. Which chapters a cut
 holds, the private-file skip, the fail-closed checks before any write, the remnant
 scan and the output layout (<code class="docutils literal notranslate"><span class="pre">build/&lt;cut&gt;/human/</span></code>, <code class="docutils literal notranslate"><span class="pre">build/&lt;cut&gt;/agent/</span></code>) are all
-bindmark’s.</p>
+bindmark’s, and so is the default reading order of a folder of chapters
+(<a class="reference internal" href="#quiresmith.kit.chapter_order" title="quiresmith.kit.chapter_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">chapter_order()</span></code></a>: front-matter <code class="docutils literal notranslate"><span class="pre">order</span></code>, then natural name order).</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">render=</span></code> seam of <code class="xref py py-func docutils literal notranslate"><span class="pre">quiresmith.build.build()</span></code> and <code class="xref py py-func docutils literal notranslate"><span class="pre">quiresmith.lint.lint()</span></code>
 is any object with bindmark’s <code class="docutils literal notranslate"><span class="pre">build</span></code> and <code class="docutils literal notranslate"><span class="pre">lint</span></code> functions; its default is the
 <code class="xref py py-mod docutils literal notranslate"><span class="pre">bindmark</span></code> module. Pandoc with Typst, or Quarto, would replace it.</p>
@@ -168,13 +170,16 @@ is any object with bindmark’s <code class="docutils literal notranslate"><span
 <tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.kit.default_editions_text" title="quiresmith.kit.default_editions_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_editions_text</span></code></a>()</p></td>
 <td><p>The editions file a new project starts from: bindmark's own (bindmark owns the format).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.kit.build_outputs" title="quiresmith.kit.build_outputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">build_outputs</span></code></a>(chapters, *, out_dir, cut, ...)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.kit.chapter_order" title="quiresmith.kit.chapter_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chapter_order</span></code></a>(folder)</p></td>
+<td><p>The chapter files of <code class="docutils literal notranslate"><span class="pre">folder</span></code> in bindmark's reading order; empty when there are none.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.kit.build_outputs" title="quiresmith.kit.build_outputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">build_outputs</span></code></a>(chapters, *, out_dir, cut, ...)</p></td>
 <td><p>One <code class="docutils literal notranslate"><span class="pre">render.build</span></code> call for an edition (or all outputs); paths returned as strings.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.kit.lint_findings" title="quiresmith.kit.lint_findings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lint_findings</span></code></a>(chapters, *, project[, ...])</p></td>
-<td><p>Edition, cut and figure findings for the chapters, from <code class="docutils literal notranslate"><span class="pre">render.lint</span></code>.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.kit.lint_kit" title="quiresmith.kit.lint_kit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lint_kit</span></code></a>(chapters, *, project[, editions, ...])</p></td>
+<td><p>Edition, cut and figure checks of the chapters, from <code class="docutils literal notranslate"><span class="pre">render.lint</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.kit.as_finding" title="quiresmith.kit.as_finding"><code class="xref py py-obj docutils literal notranslate"><span class="pre">as_finding</span></code></a>(f)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.kit.as_finding" title="quiresmith.kit.as_finding"><code class="xref py py-obj docutils literal notranslate"><span class="pre">as_finding</span></code></a>(f)</p></td>
 <td><p>A bindmark finding (code, severity, path, line, message, section) in quiresmith's shape.</p></td>
 </tr>
 </tbody>
@@ -215,11 +220,26 @@ is any object with bindmark’s <code class="docutils literal notranslate"><span
 
 <dl class="py function">
 <dt class="sig sig-object py" id="quiresmith.kit.build_outputs">
-<span class="sig-prename descclassname"><span class="pre">quiresmith.kit.</span></span><span class="sig-name descname"><span class="pre">build_outputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chapters</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cut</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edition</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">summary</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">editions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">render</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;module</span> <span class="pre">'bindmark'</span> <span class="pre">from</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/bindmark/__init__.py'&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/kit.html#build_outputs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.kit.build_outputs" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">quiresmith.kit.</span></span><span class="sig-name descname"><span class="pre">build_outputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chapters</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cut</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edition</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">summary</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">editions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">render</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;module</span> <span class="pre">'bindmark'</span> <span class="pre">from</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/bindmark/__init__.py'&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/kit.html#build_outputs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.kit.build_outputs" title="Link to this definition">#</a></dt>
 <dd><p>One <code class="docutils literal notranslate"><span class="pre">render.build</span></code> call for an edition (or all outputs); paths returned as strings.</p>
+<p><code class="docutils literal notranslate"><span class="pre">theme</span></code> is a tokens file or stylesheet (bindmark’s <code class="docutils literal notranslate"><span class="pre">theme=</span></code>); <code class="docutils literal notranslate"><span class="pre">None</span></code> is the
+kit’s built-in theme.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.kit.chapter_order">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.kit.</span></span><span class="sig-name descname"><span class="pre">chapter_order</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/kit.html#chapter_order"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.kit.chapter_order" title="Link to this definition">#</a></dt>
+<dd><p>The chapter files of <code class="docutils literal notranslate"><span class="pre">folder</span></code> in bindmark’s reading order; empty when there are none.</p>
+<p>Front-matter <code class="docutils literal notranslate"><span class="pre">order</span></code> first, then natural name order (<code class="docutils literal notranslate"><span class="pre">ch2</span></code> before <code class="docutils literal notranslate"><span class="pre">ch10</span></code>);
+<code class="docutils literal notranslate"><span class="pre">README.md</span></code> and names starting with <code class="docutils literal notranslate"><span class="pre">_</span></code> or <code class="docutils literal notranslate"><span class="pre">.</span></code> are not chapters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -236,12 +256,16 @@ is any object with bindmark’s <code class="docutils literal notranslate"><span
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="quiresmith.kit.lint_findings">
-<span class="sig-prename descclassname"><span class="pre">quiresmith.kit.</span></span><span class="sig-name descname"><span class="pre">lint_findings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chapters</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">editions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thresholds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">render</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;module</span> <span class="pre">'bindmark'</span> <span class="pre">from</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/bindmark/__init__.py'&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/kit.html#lint_findings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.kit.lint_findings" title="Link to this definition">#</a></dt>
-<dd><p>Edition, cut and figure findings for the chapters, from <code class="docutils literal notranslate"><span class="pre">render.lint</span></code>.</p>
+<dt class="sig sig-object py" id="quiresmith.kit.lint_kit">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.kit.</span></span><span class="sig-name descname"><span class="pre">lint_kit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chapters</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">editions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thresholds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">render</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;module</span> <span class="pre">'bindmark'</span> <span class="pre">from</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/bindmark/__init__.py'&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/kit.html#lint_kit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.kit.lint_kit" title="Link to this definition">#</a></dt>
+<dd><p>Edition, cut and figure checks of the chapters, from <code class="docutils literal notranslate"><span class="pre">render.lint</span></code>.</p>
+<p>Returns <code class="docutils literal notranslate"><span class="pre">{&quot;findings&quot;:</span> <span class="pre">[...],</span> <span class="pre">&quot;chapters&quot;:</span> <span class="pre">[{&quot;file&quot;,</span> <span class="pre">&quot;stats&quot;},</span> <span class="pre">...]}</span></code>: the findings
+in quiresmith’s shape, and the kit’s per-chapter statistics (visible words,
+figures, figures per 1000 words, longest run without a visual, …) in chapter
+order, with project-relative POSIX paths.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -288,7 +312,7 @@ is any object with bindmark’s <code class="docutils literal notranslate"><span
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="../_static/documentation_options.js?v=47de8214"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

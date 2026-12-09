@@ -185,7 +185,9 @@ list does not know (`unknown`; reported, never deleted).
 Run every check on the project at `path` and return one report.
 
 `render` is the book kit (default bindmark); its `lint` gets the settings’
-`figures:` section as `thresholds`.
+`figures:` section as `thresholds` and the project’s `theme:`. The report
+holds the findings and, under `chapters`, the kit’s statistics for each chapter
+in reading order (`{"file", "stats"}`).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)

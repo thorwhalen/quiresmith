@@ -98,6 +98,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#quiresmith.settings.merge"><code class="docutils literal notranslate"><span class="pre">merge()</span></code></a></li>
 <li><a class="reference internal" href="#quiresmith.settings.project_config"><code class="docutils literal notranslate"><span class="pre">project_config()</span></code></a></li>
 <li><a class="reference internal" href="#quiresmith.settings.routes"><code class="docutils literal notranslate"><span class="pre">routes()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.settings.theme_path"><code class="docutils literal notranslate"><span class="pre">theme_path()</span></code></a></li>
 </ul>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
@@ -148,6 +149,14 @@ of every check; its <code class="docutils literal notranslate"><span class="pre"
 name replaces the fields it gives, an entry with a new name is added. The project
 never has to copy the package’s list.</p></li>
 </ul>
+<p>Two more keys shape the build:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">chapters:</span></code> is the reading order, a list of file names in <code class="docutils literal notranslate"><span class="pre">chapters/</span></code>
+(<code class="xref py py-func docutils literal notranslate"><span class="pre">quiresmith.lint.chapter_files()</span></code>); without it, the book kit’s order applies
+(front-matter <code class="docutils literal notranslate"><span class="pre">order</span></code>, then natural name order);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">theme:</span></code> is a tokens file (or a stylesheet) for the book kit, relative to the
+project root (<a class="reference internal" href="#quiresmith.settings.theme_path" title="quiresmith.settings.theme_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">theme_path()</span></code></a>).</p></li>
+</ul>
 <p>Every check takes the merged result through one <code class="docutils literal notranslate"><span class="pre">settings</span></code> argument, so a caller
 can also hand one in directly.</p>
 <p class="rubric">Module Attributes</p>
@@ -178,6 +187,9 @@ can also hand one in directly.</p>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.settings.merge" title="quiresmith.settings.merge"><code class="xref py py-obj docutils literal notranslate"><span class="pre">merge</span></code></a>(base, over)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">over</span></code> laid over <code class="docutils literal notranslate"><span class="pre">base</span></code>: mappings merge key by key, anything else is replaced.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.settings.theme_path" title="quiresmith.settings.theme_path"><code class="xref py py-obj docutils literal notranslate"><span class="pre">theme_path</span></code></a>(project[, config])</p></td>
+<td><p>The project's <code class="docutils literal notranslate"><span class="pre">theme:</span></code> file (relative to the project root), or <code class="docutils literal notranslate"><span class="pre">None</span></code> when unset.</p></td>
 </tr>
 </tbody>
 </table>
@@ -251,6 +263,18 @@ can also hand one in directly.</p>
 </dl>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.settings.theme_path">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.settings.</span></span><span class="sig-name descname"><span class="pre">theme_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/settings.html#theme_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.settings.theme_path" title="Link to this definition">#</a></dt>
+<dd><p>The project’s <code class="docutils literal notranslate"><span class="pre">theme:</span></code> file (relative to the project root), or <code class="docutils literal notranslate"><span class="pre">None</span></code> when unset.</p>
+<p>Raises <a class="reference internal" href="quiresmith.util.html#quiresmith.util.QuiresmithError" title="quiresmith.util.QuiresmithError"><code class="xref py py-class docutils literal notranslate"><span class="pre">QuiresmithError</span></code></a> when the file is named but missing.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 
         </article><button class="back-to-top" type="button">
@@ -293,7 +317,7 @@ can also hand one in directly.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="../_static/documentation_options.js?v=47de8214"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
