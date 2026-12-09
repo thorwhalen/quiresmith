@@ -26,13 +26,12 @@ import json
 import re
 from pathlib import Path
 
+from .settings import load_settings
 from .util import (
     QuiresmithError,
     Runner,
-    data_path,
     finding,
     read_jsonl,
-    read_yaml,
     report,
     subprocess_runner,
 )
@@ -52,8 +51,8 @@ CHECKED = ("supported", "unsupported", "unverifiable", "contested")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}")
 
 
-def _settings() -> dict:
-    return read_yaml(data_path("checks.yaml"), {}).get("claims", {})
+def _settings(settings: dict | None, project: str | Path | None = None) -> dict:
+    return (settings or load_settings(project)).get("claims", {})
 
 
 def _norm(text: str) -> str:
@@ -84,11 +83,11 @@ def check_rows(
     *,
     ledger: str,
     project: str | Path = ".",
-    verifier: str | None = None,
+    settings: dict | None = None,
 ) -> list[dict]:
     """Findings for ``(line, row)`` pairs from one ledger file."""
     project = Path(project)
-    verifier = verifier or _settings().get("verifier", "verifier")
+    verifier = _settings(settings, project).get("verifier", "verifier")
     keys = _source_keys(project)
     out: list[dict] = []
     seen: dict[str, int] = {}
@@ -226,7 +225,7 @@ def check_rows(
     return out
 
 
-def check(path: str = ".", *, verifier: str | None = None) -> dict:
+def check(path: str = ".", *, settings: dict | None = None) -> dict:
     """Check every ledger under ``claims/``; return a report with counts by status."""
     project = Path(path)
     findings: list[dict] = []
@@ -234,7 +233,7 @@ def check(path: str = ".", *, verifier: str | None = None) -> dict:
     for ledger in sorted((project / "claims").glob("*.jsonl")):
         rows = read_jsonl(ledger)
         rel = str(ledger.relative_to(project))
-        findings += check_rows(rows, ledger=rel, project=project, verifier=verifier)
+        findings += check_rows(rows, ledger=rel, project=project, settings=settings)
         for _, row in rows:
             if isinstance(row, dict) and row.get("status") in counts:
                 counts[row["status"]] += 1
@@ -257,7 +256,7 @@ def check_commit(
     path: str = ".",
     *,
     rev: str = "HEAD",
-    trailer: str | None = None,
+    settings: dict | None = None,
     runner: Runner = subprocess_runner,
 ) -> dict:
     """Check one commit against the change rule. Needs ``git``.
@@ -266,7 +265,7 @@ def check_commit(
     (or changes a checked row), and a commit with the trailer that touches anything
     outside ``claims/``.
     """
-    trailer = trailer or _settings().get("verifier_trailer", "Checked-by: verifier")
+    trailer = _settings(settings, path).get("verifier_trailer", "Checked-by: verifier")
     git = ["git", "-C", str(path)]
 
     def run(*args: str) -> str:

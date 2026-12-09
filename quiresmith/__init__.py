@@ -23,11 +23,13 @@ from .labels import label_commands, labels
 from .lint import lint
 from .repomap import check_map, write_map
 from .scaffold import init, sync
+from .settings import label_set, load_settings
 from .team import add as team_add
 from .team import base_roles, file_status, render_role
 from .team import check as team_check
 from .team import render as team_render
 from .team import retire as team_retire
+from .team import upgrade as team_upgrade
 from .util import QuiresmithError
 
 __all__ = [
@@ -42,7 +44,9 @@ __all__ = [
     "init",
     "install_skills",
     "label_commands",
+    "label_set",
     "labels",
+    "load_settings",
     "lint",
     "render_role",
     "sync",
@@ -50,5 +54,6 @@ __all__ = [
     "team_check",
     "team_render",
     "team_retire",
+    "team_upgrade",
     "write_map",
 ]

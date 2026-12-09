@@ -10,7 +10,8 @@ import pytest
 import quiresmith
 from quiresmith import repomap
 from quiresmith.__main__ import main
-from quiresmith.labels import label_set
+from quiresmith.labels import issue_forms
+from quiresmith.settings import label_set
 from quiresmith.lint import lint_notes
 from quiresmith.util import data_path
 
@@ -44,13 +45,35 @@ def test_labels_apply_reports_unknown(project):
     assert sum(c[:3] == ["gh", "label", "create"] for c in calls) == 10
 
 
-def test_project_label_file_overrides_the_default(project):
-    (project / ".github" / "labels.yaml").write_text(
-        "labels:\n  - {name: waiting, color: '000000'}\n"
+def _project_config(project, extra: str) -> None:
+    config = project / ".quiresmith.yaml"
+    config.write_text(config.read_text() + extra)
+
+
+def test_project_labels_merge_by_name(project):
+    _project_config(
+        project,
+        "labels:\n"
+        "  - {name: needs-human, description: Waiting on the author.}\n"
+        "  - {name: review, color: '000000', route: {to: editor}}\n",
     )
-    assert quiresmith.label_commands(label_set(project)) == [
-        ["gh", "label", "create", "waiting", "--color", "000000", "--force"]
-    ]
+    entries = {e["name"]: e for e in label_set(project)}
+    assert len(entries) == 11  # ten from the package, one added
+    assert entries["needs-human"]["description"] == "Waiting on the author."
+    assert entries["needs-human"]["color"] == "d93f0b"  # kept from the package
+    assert quiresmith.label_commands([entries["review"]])[0][:6] == [
+        "gh", "label", "create", "review", "--color", "000000",
+    ]  # fmt: skip
+
+
+def test_issue_forms_come_from_the_label_list(project):
+    forms = issue_forms(label_set(project))
+    assert {
+        "idea.yml", "research.yml", "verify.yml", "draft.yml", "figure.yml", "config.yml",
+    } == set(forms)
+    on_disk = project / ".github" / "ISSUE_TEMPLATE" / "figure.yml"
+    assert on_disk.read_text() == forms["figure.yml"]
+    assert "labels:\n- figure\n" in forms["figure.yml"]
 
 
 # ------------------------------------------------------------------------ map
@@ -70,16 +93,31 @@ def test_map_check_finds_unlisted_and_stale(project):
     }
 
 
-def test_map_routes_override_and_text_outside_markers_kept(project):
-    map_path = project / "map.yaml"
-    map_path.write_text(map_path.read_text() + "routes:\n  draft: {to: editor}\n")
+def test_routes_come_from_labels_and_text_outside_markers_kept(project):
+    _project_config(project, "labels:\n  - {name: draft, route: {to: editor}}\n")
     agents = project / "AGENTS.md"
     agents.write_text(agents.read_text() + "\nOur own closing note.\n")
     quiresmith.write_map(project)
     text = agents.read_text()
-    assert "| `draft` | editor |  |" in text and text.endswith(
-        "Our own closing note.\n"
-    )
+    assert "| `draft` | editor |  |" in text
+    assert text.endswith("Our own closing note.\n")
+
+
+def test_map_check_fails_on_a_kind_that_is_not_a_label(project):
+    map_path = project / "map.yaml"
+    map_path.write_text(map_path.read_text().replace("kinds: [figure]", "kinds: [figure, sketch]"))
+    found = quiresmith.check_map(project)["findings"]
+    kind = [f for f in found if f["rule"] == "map-kind"]
+    assert len(kind) == 1 and "'sketch'" in kind[0]["message"]
+
+
+def test_project_checks_override_the_package(project):
+    _project_config(project, "checks:\n  map: {root_file_max_lines: 3}\n")
+    settings = quiresmith.load_settings(project)
+    assert settings["map"]["root_file_max_lines"] == 3
+    assert settings["map"]["ignore_top_level"] == ["build"]  # merged, not replaced
+    rules = {f["rule"] for f in quiresmith.check_map(project)["findings"]}
+    assert "root-too-long" in rules
 
 
 def test_validate_map_rejects_bad_shapes():
@@ -111,12 +149,26 @@ def test_lint_notes_ids_links_orphans_citations(project):
     assert ("cite-unknown", "notes/b.md") in rules
 
 
-def test_lint_runs_without_the_kit(project):
-    def no_kit(chapters, **_):
-        raise quiresmith.QuiresmithError("broken kit")
+def test_lint_passes_thresholds_and_maps_kit_findings(project):
+    _project_config(project, "checks:\n  figures: {density_min: 9}\n")
+    (project / "chapters" / "01-tides.md").write_text("# Tides\n")
+    seen = {}
 
-    report = quiresmith.lint(str(project), kit=no_kit)
-    assert any(f["part"] == "kit" and f["rule"] == "kit" for f in report["findings"])
+    def fake_lint(chapters, **kwargs):
+        seen.update(kwargs, chapters=chapters)
+        return {"ok": False, "findings": [
+            {"code": "figure_missing", "severity": "error", "path": str(chapters[0]),
+             "line": 4, "message": "file not found", "section": None},
+        ]}  # fmt: skip
+
+    report = quiresmith.lint(str(project), render=SimpleNamespace(lint=fake_lint))
+    assert seen["thresholds"] == {"density_min": 9}
+    kit = [f for f in report["findings"] if f["part"] == "kit"]
+    assert kit == [{
+        "level": "error", "rule": "figure_missing", "message": "file not found",
+        "file": "chapters/01-tides.md", "line": 4, "part": "kit",
+    }]  # fmt: skip
+    assert not report["ok"]
 
 
 # ---------------------------------------------------------------------- check
@@ -142,12 +194,20 @@ def test_check_passes_when_everything_answers(recorder):
 
 def test_install_skills_copies_setup_with_version(tmp_path):
     rows = quiresmith.install_skills(home=str(tmp_path))
-    assert [r["action"] for r in rows] == ["install"]
-    skill = (tmp_path / "skills" / "quiresmith-setup" / "SKILL.md").read_text()
+    assert [(r["name"], r["action"], r["method"]) for r in rows] == [("quiresmith-setup", "install", "copy")]
+    dest = tmp_path / "skills" / "quiresmith-setup"
+    assert not dest.is_symlink()
+    skill = (dest / "SKILL.md").read_text()
     assert "quiresmith-version:" in skill and "name: quiresmith-setup" in skill
-    assert [r["action"] for r in quiresmith.install_skills(home=str(tmp_path))] == [
-        "ok"
-    ]
+    assert [r["action"] for r in quiresmith.install_skills(home=str(tmp_path))] == ["ok"]
+
+
+def test_install_skills_replaces_an_older_quiresmith_copy(tmp_path):
+    dest = tmp_path / "skills" / "quiresmith-setup"
+    dest.mkdir(parents=True)
+    (dest / "SKILL.md").write_text("---\nname: quiresmith-setup\nmetadata:\n  quiresmith-version: 0.0.0\n---\nOld.\n")
+    assert [r["action"] for r in quiresmith.install_skills(home=str(tmp_path))] == ["install"]
+    assert "Old." not in (dest / "SKILL.md").read_text()
 
 
 # --------------------------------------------------------------- verifier guard
@@ -214,52 +274,48 @@ def test_skill_templates_are_spec_clean():
 # --------------------------------------------------------- bindmark delegation
 
 
-def test_build_and_kit_lint_delegate_to_bindmark(project):
-    pytest.importorskip("bindmark")
-    pytest.importorskip("bindmark.render")
+def test_build_and_lint_delegate_to_bindmark(project):
     (project / "chapters" / "01-tides.md").write_text(
-        "---\ntitle: Tides\n---\n# Tides\n\nThe pools refill twice a day.\n\n"
+        "---\ntitle: Tides\nvisibility: public\n---\n# Tides\n\nThe pools refill twice a day.\n\n"
+        "![**Pools refill twice a day.** Two peaks.](../figures/f01-tides.svg)\n\n"
         "::: {.detail}\nHow it was measured.\n:::\n"
     )
-    human = quiresmith.build(str(project))
-    assert human["ok"] and (project / "build" / "full" / "human").is_dir()
+    report = quiresmith.lint(str(project))
+    kit = [f for f in report["findings"] if f["part"] == "kit"]
+    assert any(f["rule"] == "figure_missing" and f["level"] == "error" for f in kit), kit
+    assert all(f["file"] == "chapters/01-tides.md" for f in kit if f.get("file"))
+    (project / "figures" / "f01-tides.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" aria-label="two peaks"><text x="1" y="5">x</text></svg>'
+    )
+    human = quiresmith.build(str(project), edition="human")
+    assert human["ok"] and (project / "build" / "full" / "human" / "book.html").exists()
     agent = quiresmith.build(str(project), edition="agent")
     assert (project / "build" / "full" / "agent" / "llms.txt").exists(), agent
-    report = quiresmith.lint(str(project))
-    assert not [
-        f for f in report["findings"] if f["part"] == "kit" and f["level"] == "error"
-    ]
+    assert "book" not in agent
 
 
 def test_public_cut_refused_with_unsupported_claims(project):
-    (project / "chapters" / "01-tides.md").write_text(
-        "# Tides\n\nThe pools refill twice a day.\n"
-    )
+    (project / "chapters" / "01-tides.md").write_text("# Tides\n\nThe pools refill twice a day.\n")
     row = {
         "id": "c-1", "text": "t", "where": {"file": "chapters/01-tides.md"}, "status": "unsupported",
         "written_by": "main", "checked_by": "verifier", "checked_at": "2026-12-09", "sources": [],
     }  # fmt: skip
     (project / "claims" / "01-tides.jsonl").write_text(json.dumps(row) + "\n")
-    with pytest.raises(quiresmith.QuiresmithError, match="unsupported claims c-1"):
-        quiresmith.build(str(project), cut="public", render=lambda *a, **k: {})
     seen = {}
-    result = quiresmith.build(
-        str(project), render=lambda chapters, **kw: seen.update(kw) or {"done": True}
-    )
-    assert result["claims"]["unsupported"] == 1 and seen["edition"] == "human"
+
+    def fake_build(chapters, **kwargs):
+        seen.update(kwargs)
+        return {"out_dir": kwargs["out_dir"]}
+
+    fake = SimpleNamespace(build=fake_build)
+    with pytest.raises(quiresmith.QuiresmithError, match="unsupported claims c-1"):
+        quiresmith.build(str(project), cut="public", render=fake)
+    assert seen == {}
+    result = quiresmith.build(str(project), edition="human", render=fake)
+    assert result["claims"]["unsupported"] == 1
+    assert seen["outputs"] == ("chapters", "book", "print") and seen["cut"] == "full"
     assert seen["title"] == "A Field Guide to Tidal Pools"
-
-
-def test_editions_fallback_matches_bindmark():
-    pytest.importorskip("bindmark")
-    from importlib import resources
-
-    import yaml
-
-    theirs = resources.files("bindmark").joinpath("data", "editions.yaml").read_text()
-    assert yaml.safe_load(data_path("editions.yaml").read_text()) == yaml.safe_load(
-        theirs
-    )
+    assert result["out_dir"] == str(project.resolve() / "build" / "full")
 
 
 def test_install_skills_leaves_a_foreign_folder_alone(tmp_path):

@@ -1,9 +1,9 @@
 """``quiresmith build``: one edition of the project, rendered by the book kit.
 
 quiresmith gathers what bindmark needs (the chapter files, the title from
-``.quiresmith.yaml``, the project's ``editions.yaml``) and picks the output folder
-(``build/<cut>/<edition>/``). Rendering is the ``render=`` seam, whose default is
-:func:`quiresmith.kit.bindmark_render`; Pandoc, Typst or Quarto would replace it.
+``.quiresmith.yaml``, the project's ``editions.yaml``) and hands them to one ``bindmark.build`` call (the ``render=`` seam, default the
+:mod:`bindmark` module; see :mod:`quiresmith.kit`), which owns the output layout
+``build/<cut>/{human,agent}/``, the private-file skip and the fail-closed cut checks.
 
 One rule is quiresmith's own: a **public** cut is refused while any claim in a
 chapter it would publish is ``unsupported`` (ADR 0004). ``unchecked`` claims are
@@ -12,17 +12,18 @@ counted in the result, not blocking.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from typing import Any
 from pathlib import Path
 
 from .claims import check as check_claims
-from .kit import bindmark_render
+from .kit import DEFAULT_RENDER, EDITION_OUTPUTS, build_outputs
 from .lint import chapter_files
-from .util import QuiresmithError, read_jsonl, read_yaml
+from .settings import project_config
+from .util import QuiresmithError, read_jsonl
 
 __all__ = ["build", "EDITIONS", "CUTS"]
 
-EDITIONS = ("human", "agent")
+EDITIONS = ("human", "agent")  # or None: both
 CUTS = ("full", "public")
 
 
@@ -38,13 +39,17 @@ def _claim_rows(project: Path, chapters: list[Path]) -> list[dict]:
 def build(
     path: str = ".",
     *,
-    edition: str = "human",
+    edition: str | None = None,
     cut: str = "full",
     out: str | None = None,
-    render: Callable[..., dict] | None = None,
+    render: Any = DEFAULT_RENDER,
 ) -> dict:
-    """Build ``edition`` (``human`` or ``agent``) in ``cut`` (``full`` or ``public``)."""
-    if edition not in EDITIONS:
+    """Build ``edition`` (``human``, ``agent``, or both when omitted) in ``cut`` (``full`` or ``public``).
+
+    Writes ``build/<cut>/human/`` and ``build/<cut>/agent/`` (bindmark's layout) unless
+    ``out`` names another folder.
+    """
+    if edition not in EDITION_OUTPUTS:
         raise QuiresmithError(f"edition must be one of {EDITIONS}, got {edition!r}")
     if cut not in CUTS:
         raise QuiresmithError(f"cut must be one of {CUTS}, got {cut!r}")
@@ -53,32 +58,22 @@ def build(
     if not chapters:
         raise QuiresmithError(f"no chapters in {project / 'chapters'}")
     rows = _claim_rows(project, chapters)
-    counts = {
-        s: sum(r.get("status") == s for r in rows) for s in ("unchecked", "unsupported")
-    }
+    counts = {s: sum(r.get("status") == s for r in rows) for s in ("unchecked", "unsupported")}
     if cut == "public":
         if counts["unsupported"]:
-            bad = sorted(
-                r.get("id", "?") for r in rows if r.get("status") == "unsupported"
-            )
-            raise QuiresmithError(
-                f"the public cut is refused: unsupported claims {', '.join(bad)}"
-            )
-        ledger_report = check_claims(project)
-        if not ledger_report["ok"]:
-            raise QuiresmithError(
-                "the public cut is refused: `quiresmith claims check` reports errors"
-            )
-    config = read_yaml(project / ".quiresmith.yaml", {}) or {}
-    target = Path(out) if out else project / "build" / cut / edition
-    render = render or bindmark_render
-    result = render(
+            bad = sorted(r.get("id", "?") for r in rows if r.get("status") == "unsupported")
+            raise QuiresmithError(f"the public cut is refused: unsupported claims {', '.join(bad)}")
+        if not check_claims(project)["ok"]:
+            raise QuiresmithError("the public cut is refused: `quiresmith claims check` reports errors")
+    config = project_config(project)
+    result = build_outputs(
         chapters,
-        out=target,
-        edition=edition,
+        out_dir=Path(out) if out else project / "build" / cut,
         cut=cut,
+        edition=edition,
         title=config.get("title") or project.name,
         summary=config.get("summary", ""),
         editions=project / "editions.yaml",
+        render=render,
     )
     return {"ok": True, "claims": counts, **result}

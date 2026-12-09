@@ -1,8 +1,10 @@
-# Thresholds and limits used by the checks. Values, not constants in code.
+# Thresholds and limits used by the checks: values, not constants in code.
+# A project overrides any of them under `checks:` in its .quiresmith.yaml; the two
+# are merged key by key (quiresmith.settings.load_settings).
 # Every number here is an estimate to calibrate on real chapters.
 map:
   root_file_max_lines: 200          # AGENTS.md / CLAUDE.md
-  ignore_top_level: [build, .git]   # top-level folders the map need not list
+  ignore_top_level: [build]         # top-level folders the map need not list
 team:
   max_active_items: 40              # per role overlay
   max_rendered_lines: 150           # per rendered role procedure (warning)
@@ -13,6 +15,4 @@ claims:
 notes:
   dirs: [notes]
   link_sources: [chapters, notes]   # where inbound links are counted from
-external:                            # run when installed; never required
-  - {name: lychee, purpose: "link and fragment check"}
-  - {name: vale, purpose: "house style"}
+figures: {}                          # passed to bindmark.lint(thresholds=); empty = bindmark's defaults

@@ -1,36 +1,24 @@
-"""``quiresmith labels``: create or update the project's labels from data, through ``gh``.
+"""``quiresmith labels``: the kinds of work as GitHub labels, and the issue forms made from the same list.
 
-The label set is data (``data/labels.yaml``; a project may keep its own copy at
-``.github/labels.yaml``). Each label becomes one ``gh label create NAME --force``
-command, which creates it or updates its colour and description. Labels are never
-deleted; labels the repository has and the file does not know are reported.
-``dry_run`` returns the commands without running anything.
+The label list (:func:`quiresmith.settings.label_set`: the package's ``labels.yaml``
+merged by name with the project's ``labels:``) is the one source of the kinds. Each
+label becomes one ``gh label create NAME --force`` command, which creates it or
+updates its colour and description. Labels are never deleted; labels the repository
+has and the list does not know are reported. ``dry_run`` returns the commands
+without running anything. :func:`issue_forms` renders a GitHub issue form for every
+label that has a ``form``.
 """
 
 from __future__ import annotations
 
 import functools
+import shlex
 from pathlib import Path
 
-from .util import QuiresmithError, Runner, data_path, read_yaml, subprocess_runner
+from .settings import label_set
+from .util import Runner, dump_yaml, subprocess_runner
 
-__all__ = ["label_set", "label_commands", "labels"]
-
-PROJECT_LABELS = Path(".github") / "labels.yaml"
-
-
-def label_set(project: str | Path = ".") -> list[dict]:
-    """The project's labels: its own ``.github/labels.yaml`` if present, else the package's."""
-    own = Path(project) / PROJECT_LABELS
-    data = read_yaml(own if own.exists() else data_path("labels.yaml"), {})
-    entries = data.get("labels") if isinstance(data, dict) else data
-    if not isinstance(entries, list) or not all(
-        isinstance(e, dict) and e.get("name") for e in entries
-    ):
-        raise QuiresmithError(
-            "the label file must hold a `labels:` list of {name, color, description}"
-        )
-    return entries
+__all__ = ["label_set", "label_commands", "labels", "issue_forms"]
 
 
 def label_commands(entries: list[dict], *, repo: str | None = None) -> list[list[str]]:
@@ -53,6 +41,51 @@ def label_commands(entries: list[dict], *, repo: str | None = None) -> list[list
     return out
 
 
+def issue_forms(entries: list[dict]) -> dict[str, str]:
+    """``{file name: YAML text}`` for ``.github/ISSUE_TEMPLATE/``, from the labels' ``form`` fields.
+
+    >>> forms = issue_forms([{"name": "idea", "description": "A thought.",
+    ...                       "form": [{"id": "idea", "type": "textarea", "label": "The idea", "required": True}]}])
+    >>> sorted(forms)
+    ['config.yml', 'idea.yml']
+    >>> print(forms["idea.yml"])
+    name: Idea
+    description: A thought.
+    labels:
+    - idea
+    body:
+    - type: textarea
+      id: idea
+      attributes:
+        label: The idea
+      validations:
+        required: true
+    <BLANKLINE>
+    """
+    out = {"config.yml": dump_yaml({"blank_issues_enabled": True})}
+    for entry in entries:
+        fields = entry.get("form")
+        if not fields:
+            continue
+        body = []
+        for f in fields:
+            attributes = {"label": f["label"]}
+            if f.get("description"):
+                attributes["description"] = f["description"]
+            item = {"type": f.get("type", "textarea"), "id": f["id"], "attributes": attributes}
+            if f.get("required"):
+                item["validations"] = {"required": True}
+            body.append(item)
+        form = {
+            "name": entry["name"].replace("-", " ").capitalize(),
+            "description": entry.get("description", ""),
+            "labels": [entry["name"]],
+            "body": body,
+        }
+        out[f"{entry['name']}.yml"] = dump_yaml(form)
+    return out
+
+
 def labels(
     path: str = ".",
     *,
@@ -60,65 +93,25 @@ def labels(
     dry_run: bool = False,
     runner: Runner = subprocess_runner,
 ) -> dict:
-    """Apply the label set to the repository at ``path`` (or ``repo``, as ``owner/name``).
+    """Apply the label list to the repository at ``path`` (or ``repo``, as ``owner/name``).
 
     Returns the commands, what each returned, and the repository's labels that the
-    file does not know (``unknown``; reported, never deleted).
+    list does not know (``unknown``; reported, never deleted).
     """
-    entries = label_set(path)
+    entries = label_set(path if Path(path).exists() else None)
     commands = label_commands(entries, repo=repo)
-    if (
-        runner is subprocess_runner
-    ):  # without --repo, gh reads the repository from the folder
-        runner = functools.partial(subprocess_runner, cwd=path)
     if dry_run:
-        return {
-            "ok": True,
-            "dry_run": True,
-            "commands": [" ".join(_quote(a) for a in c) for c in commands],
-        }
+        return {"ok": True, "dry_run": True, "commands": [shlex.join(c) for c in commands]}
+    if runner is subprocess_runner:  # without --repo, gh reads the repository from the folder
+        runner = functools.partial(subprocess_runner, cwd=path)
     results = []
     for argv in commands:
         done = runner(argv)
-        results.append(
-            {
-                "label": argv[3],
-                "returncode": done.returncode,
-                "stderr": (done.stderr or "").strip(),
-            }
-        )
-    listing = [
-        "gh",
-        "label",
-        "list",
-        "--limit",
-        "500",
-        "--json",
-        "name",
-        "--jq",
-        ".[].name",
-    ]
+        results.append({"label": argv[3], "returncode": done.returncode, "stderr": (done.stderr or "").strip()})
+    listing = ["gh", "label", "list", "--limit", "500", "--json", "name", "--jq", ".[].name"]
     if repo:
         listing += ["--repo", repo]
     done = runner(listing)
     known = {e["name"] for e in entries}
-    unknown = (
-        sorted(
-            n
-            for n in (done.stdout or "").split("\n")
-            if n.strip() and n.strip() not in known
-        )
-        if done.returncode == 0
-        else []
-    )
-    return {
-        "ok": all(r["returncode"] == 0 for r in results),
-        "applied": results,
-        "unknown": unknown,
-    }
-
-
-def _quote(arg: str) -> str:
-    import shlex
-
-    return shlex.quote(arg)
+    unknown = sorted(n.strip() for n in (done.stdout or "").splitlines() if n.strip() and n.strip() not in known) if done.returncode == 0 else []
+    return {"ok": all(r["returncode"] == 0 for r in results), "applied": results, "unknown": unknown}

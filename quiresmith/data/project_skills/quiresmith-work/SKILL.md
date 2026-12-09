@@ -10,11 +10,17 @@ metadata:
 The main session is the managing editor: it routes, it drafts, and it is the only one that talks with the owner.
 
 1. Read the issue: `gh issue view N --comments`.
-2. Find its kind label and look it up in the routing table in `AGENTS.md` (generated from `map.yaml` and the package's routes). `to` is who does it; `then` is who looks next.
-3. Mark it started with the native status when the `ge` tool is available; otherwise skip this step. Never add progress labels.
+2. Find its kind label and look it up in the routing table in `AGENTS.md` (generated from `map.yaml` and the label list, whose entries carry each kind's route). `to` is who does it; `then` is who looks next.
+3. Mark it started with the native issue status, when `ge` is installed:
+
+   ```bash
+   command -v ge >/dev/null && ge set-status OWNER/REPO N in-progress
+   ```
+
+   Without `ge`, skip this step. Never add progress labels.
 4. Delegate:
    - `researcher`, `editor`, `verifier`, `figure-maker`: hand the subagent the issue number, the output file and the question. Give the verifier the claim ids and source keys only, never the writer's reasoning.
    - `main`: do it here. Drafting needs the owner.
    - `skill:<verb>`: follow the `quiresmith-<verb>` skill.
 5. When the subagent returns, run the `then` role if there is one, then `quiresmith lint` and `quiresmith claims check`.
-6. Comment on the issue with what was done and what is left. Close it only when the work is checked. If the owner must decide something, add `needs-human` with the question in the comment.
+6. Comment on the issue with what was done and what is left. Close it only when the work is checked (`command -v ge >/dev/null && ge set-status OWNER/REPO N done`, else `gh issue close N`). If the owner must decide something, add `needs-human` with the question in the comment.

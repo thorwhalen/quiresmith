@@ -1,32 +1,63 @@
-# The label set: the KIND of work an issue is. Progress is the native issue
-# status; the role is derived from the kind through routes.yaml (ADR 0004).
-# `quiresmith labels` creates or updates each label; it never deletes one.
-# A project overrides this file by keeping its own copy at .github/labels.yaml.
+# The kinds of work, as labels: the ONE list (ADR 0004). From it come the GitHub
+# labels (`quiresmith labels`), the routing table in AGENTS.md (`route`), and the
+# issue forms in .github/ISSUE_TEMPLATE/ (`form`). Progress is the native issue
+# status, never a label.
+#
+# A project changes or adds entries under `labels:` in its .quiresmith.yaml; entries
+# are merged by name with this file (a field given there replaces the field here).
+#
+# route.to: a subagent name, `main` (the managing-editor session) or `skill:<verb>`.
+# route.then: who looks at the result next.
 labels:
   - name: idea
     color: "fbca04"
     description: "A thought to keep. Not yet work."
+    route: {to: "skill:capture"}
+    form:
+      - {id: idea, type: textarea, label: The idea, description: "One idea per issue. Say why it matters.", required: true}
+      - {id: output, type: input, label: Output it may belong to, description: "A chapter or article file, if you know it (for example chapters/03-method.md)."}
   - name: research
     color: "1d76db"
     description: "Find and read sources; produce notes."
+    route: {to: researcher, then: verifier}
+    form:
+      - {id: question, type: textarea, label: Question, description: "What should the reading answer? List the perspectives worth asking from.", required: true}
+      - {id: output, type: input, label: Output it serves, description: "The chapter or article file the notes are for."}
+      - {id: leads, type: textarea, label: Known sources or leads}
   - name: verify
     color: "0e8a16"
     description: "Check claims against their sources."
+    route: {to: verifier}
+    form:
+      - {id: output, type: input, label: Output file, description: "The file whose claims to check (its ledger is claims/<file-stem>.jsonl).", required: true}
+      - {id: scope, type: textarea, label: Scope, description: "All unchecked rows, or a list of claim ids."}
   - name: structure
     color: "5319e7"
     description: "Outline, order, splitting or merging of outputs."
+    route: {to: editor}
   - name: draft
     color: "c5def5"
     description: "Write or revise prose."
+    route: {to: main, then: editor}
+    form:
+      - {id: output, type: input, label: Output file, required: true}
+      - {id: what, type: textarea, label: What to write or change, required: true}
   - name: figure
     color: "f9d0c4"
     description: "Make or fix a figure."
+    route: {to: figure-maker}
+    form:
+      - {id: claim, type: input, label: The claim the figure supports, description: "One sentence. It becomes the bold first sentence of the caption.", required: true}
+      - {id: sees, type: textarea, label: What it lets the reader see without working it out, required: true}
+      - {id: output, type: input, label: Where it goes, description: "Chapter file and section."}
   - name: publish
     color: "006b75"
     description: "Build and release an edition or an article."
+    route: {to: "skill:publish"}
   - name: tooling
     color: "bfdadc"
     description: "The project's own machinery: map, labels, team, checks."
+    route: {to: main}
   - name: needs-human
     color: "d93f0b"
     description: "Waiting on a person, with the reason in the issue."

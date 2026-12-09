@@ -23,6 +23,7 @@ __all__ = [
     "HIDDEN",
     "map_",
     "team_render",
+    "team_upgrade",
     "team_check",
     "team_add",
     "team_retire",
@@ -40,6 +41,11 @@ def team_render(
 ) -> dict:
     """Render role agents and project skills from the package bases and team/overlays/."""
     return team.render(path, roles=role, force=force)
+
+
+def team_upgrade(path: str = ".", *, role: list[str] | None = None, force: bool = False) -> dict:
+    """Render roles and skills from the installed base and move their pinned versions."""
+    return team.upgrade(path, roles=role, force=force)
 
 
 def team_check(path: str = ".") -> dict:
@@ -95,6 +101,7 @@ COMMANDS = {
     "map": map_,
     "team": {
         "render": team_render,
+        "upgrade": team_upgrade,
         "check": team_check,
         "add": team_add,
         "retire": team_retire,
@@ -105,14 +112,17 @@ COMMANDS = {
     "install-skills": install_skills,
 }
 
-#: Keyword arguments that are seams for Python callers, never command-line options.
+#: Keyword arguments that are not command-line options: the seams (``render``,
+#: ``runner``, ``template``, ``install``), the merged ``settings``, and test hooks
+#: (``which``, ``find_module``, ``roles_dir``, ``skills_dir``).
 HIDDEN = (
+    "render",
     "runner",
+    "template",
+    "install",
+    "settings",
     "which",
     "find_module",
-    "render",
-    "kit",
-    "template",
     "roles_dir",
     "skills_dir",
 )

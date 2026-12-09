@@ -7,25 +7,22 @@ Three parts, each a list of findings:
   note (orphans are warnings), and every ``[@key]`` citation is in
   ``sources/sources.json``;
 - **claims**: :func:`quiresmith.claims.check`;
-- **editions, cut markers and figures**: delegated to the book kit through the
-  ``kit=`` seam (default :func:`quiresmith.kit.bindmark_lint`). Without bindmark this
-  part is one warning, and the rest still runs.
+- **editions, cut markers and figures**: ``bindmark.lint`` through the ``render=``
+  seam (:func:`quiresmith.kit.lint_findings`), with the project's figure thresholds.
 """
 
 from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable
+from typing import Any
 from pathlib import Path
 
 from . import claims as _claims
-from .kit import KIT_MISSING, bindmark_lint
+from .kit import DEFAULT_RENDER, lint_findings
+from .settings import load_settings
 from .util import (
-    QuiresmithError,
-    data_path,
     finding,
-    read_yaml,
     report,
     split_front_matter,
 )
@@ -54,10 +51,10 @@ def _citations(text: str) -> set[str]:
     return {k.rstrip(".:") for k in keys}
 
 
-def lint_notes(project: str | Path = ".") -> list[dict]:
+def lint_notes(project: str | Path = ".", *, settings: dict | None = None) -> list[dict]:
     """Findings for notes, links and citations."""
     project = Path(project)
-    settings = read_yaml(data_path("checks.yaml"), {}).get("notes", {})
+    settings = (settings or load_settings(project)).get("notes", {})
     note_files = _md_files(project, settings.get("dirs", ["notes"]))
     sources = _md_files(project, settings.get("link_sources", ["chapters", "notes"]))
     out: list[dict] = []
@@ -150,22 +147,26 @@ def lint_notes(project: str | Path = ".") -> list[dict]:
 def lint(
     path: str = ".",
     *,
-    kit: Callable[..., list[dict]] | None = None,
+    settings: dict | None = None,
+    render: Any = DEFAULT_RENDER,
 ) -> dict:
     """Run every check on the project at ``path`` and return one report.
 
-    ``kit`` is the edition and figure checker; the default is bindmark's.
+    ``render`` is the book kit (default bindmark); its ``lint`` gets the settings'
+    ``figures:`` section as ``thresholds``.
     """
     project = Path(path).resolve()
-    parts: dict[str, list[dict]] = {"notes": lint_notes(project)}
-    parts["claims"] = _claims.check(project)["findings"]
-    kit = kit or bindmark_lint
-    try:
-        parts["kit"] = kit(
-            chapter_files(project), project=project, editions=project / "editions.yaml"
-        )
-    except QuiresmithError as e:
-        level = "warning" if str(e) == KIT_MISSING else "error"
-        parts["kit"] = [finding(level, "kit", str(e))]
+    settings = settings or load_settings(project)
+    parts: dict[str, list[dict]] = {
+        "notes": lint_notes(project, settings=settings),
+        "claims": _claims.check(project, settings=settings)["findings"],
+        "kit": lint_findings(
+            chapter_files(project),
+            project=project,
+            editions=project / "editions.yaml",
+            thresholds=settings.get("figures") or None,
+            render=render,
+        ),
+    }
     findings = [dict(f, part=name) for name, fs in parts.items() for f in fs]
     return report(findings)

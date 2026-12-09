@@ -36,7 +36,8 @@ def check(
     """Check the programs and packages quiresmith needs; say how to fix what is missing.
 
     Returns ``{"ok": bool, "checks": [{name, level, ok, detail, why, fix}]}``.
-    ``ok`` is false only when a ``required`` entry fails.
+    ``ok`` is false only when a ``required`` entry fails. ``runner`` is the seam for
+    external programs; ``which`` and ``find_module`` are test hooks.
     """
 
     def probe(name: str, entry: dict) -> tuple[bool, str]:

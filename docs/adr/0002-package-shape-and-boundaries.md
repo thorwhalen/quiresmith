@@ -1,12 +1,12 @@
 # ADR 0002: Package shape and boundaries: one Python package that renders skills and agents into projects, a separate book kit
 
-*Status: proposed · 2026-12-09 · research: `../research/general/synthesis.md`, the package gate (an earlier check of in-house components and dependencies), and the theme reports on single-sourcing, visual-first design and the editorial workflow*
+*Status: proposed · 2026-12-09 · research: `../research/general/synthesis.md`, an earlier dependency check, and the theme reports on single-sourcing, visual-first design and the editorial workflow*
 
 ## Context
 
 The package sets up and runs a research-to-publication project: a repository with a layout, labels, a map for agents and a team of role agents, then the builds that turn the corpus into editions. Three earlier findings bound the design.
 
-- The gate before this research concluded: build a new package beside the existing per-essay tool, split the book build kit into its own small package because it has a second consumer, keep dependencies light, treat Pandoc (GPL-2.0) and Quarto as optional subprocesses at most, and ship skills from package data with an install command, with a plugin manifest "later".
+- An earlier dependency check concluded: build a new package beside the existing per-essay tool, split the book build kit into its own small package because it has a second consumer, keep dependencies light, treat Pandoc (GPL-2.0) and Quarto as optional subprocesses at most, and ship skills from package data with an install command, with a plugin manifest "later".
 - The workflow and specialization reports recommended a Claude Code plugin with a marketplace, and Copier for scaffolding.
 - The single-sourcing and visual-first reports recommended Quarto as the default toolchain.
 
@@ -23,20 +23,23 @@ The house rule for boundaries applies: a seam is one keyword argument whose defa
 
 **Decision: the last option.** `quiresmith sync` renders the project's skills into `.claude/skills/quiresmith-<verb>/` (`capture`, `work`, `publish`, `team`), next to the rendered agents, and records the version. `quiresmith install` puts the one bootstrap skill, `quiresmith-setup`, in the user's skill folder, version-stamped and overwritten on each install. The verifier's write guard is a hook in the verifier's own rendered agent file, which project agents may carry [4]; it needs no plugin (ADR 0004).
 
-This keeps the package gate's "plugin later". An earlier draft of this record chose "plugin now" for three reasons: the generic verb names need a namespace, the write guard is a hook, and a project can record an enabled plugin in its settings. The second check found a prefix answers the first, an agent-scoped hook answers the second, and committed skill files answer the third more fully than a plugin entry, which each collaborator must still install and which cloud sessions do not load [2]. The plugin stays the named replacement behind the `install=` seam: the format exists, and the move is worth making when a public marketplace audience wants the skills without `pip`, or when the host documents a run-time binding of agents (ADR 0001).
+This keeps the dependency check's "plugin later". An earlier draft of this record chose "plugin now" for three reasons: the generic verb names need a namespace, the write guard is a hook, and a project can record an enabled plugin in its settings. The second check found a prefix answers the first, an agent-scoped hook answers the second, and committed skill files answer the third more fully than a plugin entry, which each collaborator must still install and which cloud sessions do not load [2]. The plugin stays the named replacement behind the `install=` seam: the format exists, and the move is worth making when a public marketplace audience wants the skills without `pip`, or when the host documents a run-time binding of agents (ADR 0001).
 
 Layout of the repository:
 
 ```
 pyproject.toml
 quiresmith/
-  check.py scaffold.py labels.py repomap.py team.py claims.py lint.py build.py install.py
-  __main__.py                          the command line
+  check.py scaffold.py settings.py labels.py repomap.py team.py claims.py lint.py build.py install.py
+  kit.py                               the one adapter to the book kit
+  __main__.py tools.py                 the command line
   data/
-    labels.yaml routes.yaml editions.yaml checks.yaml
+    labels.yaml                        the kinds: label, route, issue form (one list)
+    checks.yaml requirements.yaml      thresholds; system requirements
     template/                          the project scaffold
     roles/<role>/agent.md, core.md     the base of each role (ADR 0001)
-    skills/{setup,capture,work,publish,team}/SKILL.md   the base of each skill
+    skills/quiresmith-setup/           the one user-level skill
+    project_skills/quiresmith-{capture,work,publish,team}/   rendered into each project
 docs/adr/  docs/research/general/
 tests/
 ```
@@ -61,7 +64,7 @@ A file `.quiresmith.yaml` records the answers given at setup and the version tha
 | `penult` [6] | The loop for one article: research, draft, provenance check, images, review, approval | The `publish` skill hands it a Markdown file cut from the corpus | A second seed kind, a Markdown file, behind its existing fetch seam (its design already names this) |
 | `article` [7] | A Markdown file to an unpublished draft on a blogging platform, then syndication | Through `penult`, or directly from the publisher seam | None |
 | `opsward` | Scoring a project's agent setup | Run by `quiresmith check --deep` when installed | A publication-project template for its generator, so its score knows this layout |
-| `coact` | Completing a skill into an agent definition | At package build time, when a new role is authored | None |
+| `coact` | Completing a skill into an agent definition (`coact.emit_agent`) | At package build time, when a new role is authored | The team renderer (base plus overlay) may move there, next to `emit_agent` |
 | `skill` | Validating skill files; copy or link installs into other hosts' skill folders | In the package's tests; behind the `install=` seam | None |
 | `ge` [8] | Setting the native issue status | Called by the `work` skill when present; otherwise skipped | None |
 
@@ -84,10 +87,10 @@ None is imported by the builder's core. Each is called when present, and the bui
 Why Quarto is not the default, against two reports that recommend it:
 
 - The two features wanted from it are small over the same block syntax: a block filter by edition (Quarto's is a class on a fenced div chosen by profile [15]) and an `llms.txt` index (documented for Quarto websites; books are not mentioned on that page [16]).
-- The kit that becomes `bindmark` already builds a first project, a visually rich nonfiction book. Switching toolchains would be a rewrite before the first release, for features not yet missed.
+- The kit that becomes `bindmark` already builds an existing project. Switching toolchains would be a rewrite before the first release, for features not yet missed.
 - A default should work after `pip install`. A 131 to 226 MB download is a reasonable optional step and a poor first one.
 
-This departs from the package gate on one point: the gate named Typst the first-choice PDF backend. The existing kit produces HTML with one stylesheet, so a PDF printed from that HTML keeps a single visual system, while Typst needs a second template that restyles every figure and callout. Typst through Pandoc stays the replacement for typeset quality.
+This departs from the earlier dependency check on one point: it named Typst the first-choice PDF backend. The existing kit produces HTML with one stylesheet, so a PDF printed from that HTML keeps a single visual system, while Typst needs a second template that restyles every figure and callout. Typst through Pandoc stays the replacement for typeset quality.
 
 What keeps the door open: the source stays plain Markdown with pandoc fenced divs and pandoc-style citations, so Pandoc and Quarto can read a project without changes to its content [17]. What v1 gives up: EPUB, DOCX, and typeset-quality PDF. A project that needs them installs a backend.
 
@@ -95,19 +98,22 @@ What keeps the door open: the source stays plain Markdown with pandoc fenced div
 
 | Seam (one keyword argument) | Default | Replacement that exists today |
 |---|---|---|
-| `render=` | `bindmark` HTML and agent Markdown | Pandoc with a Lua filter; Typst; Quarto |
-| `runner=` (how GitHub is reached) | The `gh` command line as a subprocess | `ge`'s functions; a GitHub MCP server; another forge's command line |
+| `render=` (the book kit: `build` and `lint`) | The `bindmark` module: one `bindmark.build` call per edition, `bindmark.lint` for editions, cuts and figures | Pandoc with a Lua filter; Typst; Quarto |
+| `runner=` (how GitHub and other programs are reached) | The `gh` command line as a subprocess | `ge`'s functions; a GitHub MCP server; another forge's command line |
 | `template=` (the scaffold) | The built-in template folder with standard-library substitution | Copier |
-| `install=` (how primitives reach the host) | Render skills and agents into the project's `.claude/` | A Claude Code plugin; copy or link into another host's skills folder through the `skill` package |
-| `publisher=` (where a finished build goes) | Write to `build/` and attach to a GitHub release | `penult` and `article` for articles; a document feed |
+| `install=` (how the user-level skill reaches the host) | A copy into each Claude home, through the `skill` package's `install_bundled` (vendored) | A Claude Code plugin; another host's skills folder |
 
-**Not seams:** directory names, label values, the claim-ledger format, the overlay item schema, edition names and block classes, stage names, and lint thresholds. They are data or configuration with one format. External linters (Vale, markdownlint, lychee) are entries in `checks.yaml`, run when installed. A renderer of agent files for other hosts is not declared as a seam yet, because its replacement does not exist.
+`publisher=` (where a finished build goes) is a **seam candidate**, not a v1 argument: v1 releases through the `publish` skill (`gh release create`, or `penult` and `article` for articles). It becomes a keyword argument when a second destination is built.
+
+Test hooks are not seams: `which` and `find_module` (in `check`), `roles_dir` and `skills_dir` (in `team`) let tests swap fixtures and are hidden from the command line.
+
+**Not seams:** directory names, label values, the claim-ledger format, the overlay item schema, edition names and block classes, stage names, and lint thresholds. They are data or configuration with one format. External linters (Vale, markdownlint, lychee) are not run by v1; when added they are entries in `checks.yaml`, run when installed. A renderer of agent files for other hosts is not declared as a seam yet, because its replacement does not exist.
 
 ## Surfaces
 
 v1 builds two: the rendered skills and agents, and the command line. The Python functions behind the commands take paths and return plain data, so an MCP or HTTP surface would wrap them without a change to the core. Neither is built.
 
-Commands: `check`, `install`, `init`, `sync`, `labels`, `map`, `lint`, `claims`, `team`, `build`.
+Commands: `check`, `install-skills`, `init`, `sync`, `labels`, `map`, `lint`, `claims`, `team` (`render`, `upgrade`, `check`, `add`, `retire`), `build`.
 
 ## Names
 

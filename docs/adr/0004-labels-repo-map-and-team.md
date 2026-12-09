@@ -42,7 +42,7 @@ The first five (`idea`, `research`, `verify`, `structure`, `tooling`) are the on
 | Waiting on a person | `needs-human` | Who and why is what labels are kept for [1]. |
 | Editorial stage of a chapter (`outline`, `draft`, `edited`, `verified`, `published`) | A field in the chapter's front matter | The stage belongs to the text, and one issue may touch several chapters. |
 | Which output an issue is about | A line in the issue body, filled by the form | A label per chapter does not scale. |
-| Which role handles it | Derived from the kind through `routes.yaml` | No `role:` labels to keep in step. |
+| Which role handles it | Derived from the kind through the `route` of its entry in the label list | No `role:` labels to keep in step. |
 
 Not used: `stage:*`, `status:*`, `role:*` labels, and a Projects board. Issue forms are scaffolded after the labels, one per kind where a form helps, and the setup works without them.
 
@@ -80,17 +80,17 @@ team/   .claude/   .github/
 map.yaml   editions.yaml   AGENTS.md   CLAUDE.md   README.md   .quiresmith.yaml
 ```
 
-Routing: the root text makes the main session the managing editor. The `work` skill reads an issue's kind label, looks it up in `routes.yaml`, sets the native status, and delegates to the role named there. `routes.yaml` is data:
+Routing: the root text makes the main session the managing editor. The `work` skill reads an issue's kind label, looks up its route, sets the native status, and delegates to the role named there. The label list (`labels.yaml`) is the one source of the kinds: each entry carries the label's colour and description, its `route`, and the fields of its issue form, so the GitHub labels, the routing table in `AGENTS.md` and the issue forms cannot drift apart. A project changes or adds entries under `labels:` in `.quiresmith.yaml`, merged by name with the package's list; `quiresmith map --check` fails on an area kind that is not a label.
 
 ```yaml
-research:  {to: researcher, then: verifier}
-verify:    {to: verifier}
-structure: {to: editor}
-draft:     {to: main, then: editor}
-figure:    {to: figure-maker}
-publish:   {to: skill:publish}
-idea:      {to: skill:capture}
-tooling:   {to: main}
+- {name: research,  route: {to: researcher, then: verifier}}
+- {name: verify,    route: {to: verifier}}
+- {name: structure, route: {to: editor}}
+- {name: draft,     route: {to: main, then: editor}}
+- {name: figure,    route: {to: figure-maker}}
+- {name: publish,   route: {to: "skill:publish"}}
+- {name: idea,      route: {to: "skill:capture"}}
+- {name: tooling,   route: {to: main}}
 ```
 
 ## Decision 3: the default team is four subagents and five skills

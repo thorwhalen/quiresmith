@@ -1,85 +1,85 @@
 """``quiresmith install-skills``: put the bootstrap skill where Claude Code finds it before any project exists.
 
-Only ``quiresmith-setup`` is installed at user level (ADR 0002): every other skill
-is rendered into each project by ``quiresmith team render``, so it travels with the
-repository. The skill folder is **copied**, not linked, with the installing version
-written into its front matter, and overwritten on each install: a copy has a
-version, and a link into a virtual environment breaks when the environment goes.
+Only the skills in ``data/skills/`` are installed at user level (today
+``quiresmith-setup``, ADR 0002); every other skill is a template in
+``data/project_skills/``, rendered into each project by ``quiresmith team render`` so it
+travels with the repository. Installed skills are **copies** with the installing
+version written into their front matter: a copy has a version, and a link into a
+virtual environment breaks when the environment goes. A copy left by an earlier
+quiresmith is replaced; anything else at the same name is a ``conflict`` and is left
+alone unless ``force``.
 
-This is the default of the ``install=`` seam; a Claude Code plugin, or the ``skill``
-package's copy-or-link install into other hosts, are its named replacements.
+The placing is the ``install=`` seam, default the vendored
+:func:`quiresmith._bundled.install_bundled`; a Claude Code plugin, or the ``skill``
+package's install into other hosts, are its named replacements.
 """
 
 from __future__ import annotations
 
-import os
-import shutil
+import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
+from ._bundled import claude_homes, install_bundled
 from .util import data_path, join_front_matter, package_version, split_front_matter
 
-__all__ = ["install_skills", "default_home", "USER_SKILLS"]
+__all__ = ["install_skills", "user_skills", "STAMP_KEY"]
 
-#: The skills installed at user level.
-USER_SKILLS = ("quiresmith-setup",)
-
-
-def default_home() -> Path:
-    """The Claude Code home: ``$CLAUDE_CONFIG_DIR`` when set, else ``~/.claude``."""
-    configured = os.environ.get("CLAUDE_CONFIG_DIR")
-    return (
-        Path(configured).expanduser() if configured else Path("~/.claude").expanduser()
-    )
+#: The front-matter metadata key that marks a copy as installed by quiresmith.
+STAMP_KEY = "quiresmith-version"
 
 
-def _stamped(src: Path, version: str) -> str:
-    meta, body = split_front_matter(src.read_text(encoding="utf-8"))
-    meta.setdefault("metadata", {})
-    meta["metadata"] = {**meta["metadata"], "quiresmith-version": version}
-    return join_front_matter(meta, body)
+def user_skills() -> list[str]:
+    """Names of the skills installed at user level: the folders of ``data/skills/``."""
+    return sorted(p.name for p in data_path("skills").iterdir() if (p / "SKILL.md").exists())
+
+
+def _stage(root: Path, version: str) -> Path:
+    """A ``skills/<name>/`` tree of version-stamped copies, for the installer to place."""
+    for name in user_skills():
+        src = data_path("skills", name)
+        dest = root / "skills" / name
+        for path in src.rglob("*"):
+            if path.is_file():
+                target = dest / path.relative_to(src)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if path.name == "SKILL.md":
+                    meta, body = split_front_matter(path.read_text(encoding="utf-8"))
+                    meta["metadata"] = {**(meta.get("metadata") or {}), STAMP_KEY: version}
+                    target.write_text(join_front_matter(meta, body), encoding="utf-8")
+                else:
+                    target.write_bytes(path.read_bytes())
+    return root
+
+
+def _ours(home: Path, name: str) -> bool:
+    """An earlier quiresmith copy (or link) is at ``home/skills/name``: safe to replace."""
+    dest = home / "skills" / name
+    if dest.is_symlink():
+        return "quiresmith" in str(dest.resolve())
+    skill = dest / "SKILL.md"
+    return skill.is_file() and STAMP_KEY in skill.read_text(encoding="utf-8")
 
 
 def install_skills(
-    *, home: str | None = None, force: bool = False, dry_run: bool = False
+    *,
+    home: str | None = None,
+    force: bool = False,
+    dry_run: bool = False,
+    install: Callable[..., list[dict]] = install_bundled,
 ) -> list[dict]:
-    """Copy the user-level skills into ``home``/skills. Idempotent: ``ok`` when already current.
+    """Copy the user-level skills into ``home`` (default: every Claude home on this machine).
 
-    A folder of the same name that quiresmith did not install is reported as
-    ``conflict`` and left alone, unless ``force``.
+    Idempotent: ``ok`` when already current. Returns one row per (home, skill).
     """
-    root = Path(home).expanduser() if home else default_home()
+    homes = [Path(home).expanduser()] if home else claude_homes()
     version = package_version()
-    rows = []
-    for name in USER_SKILLS:
-        src = data_path("skills", name)
-        dest = root / "skills" / name
-        target = dest / "SKILL.md"
-        wanted = _stamped(src / "SKILL.md", version)
-        linked = dest.is_symlink()
-        current = (
-            target.read_text(encoding="utf-8")
-            if target.is_file() and not linked
-            else None
-        )
-        ours = linked or current is None or "quiresmith-version" in current
-        if current == wanted:
-            action = "ok"
-        elif dest.exists() and not ours and not force:
-            action = "conflict"
-        else:
-            action = "update" if dest.exists() or linked else "install"
-        if action in ("install", "update") and not dry_run:
-            if linked:
-                dest.unlink()  # an earlier link install: removes the link, not its target
-            dest.mkdir(parents=True, exist_ok=True)
-            for extra in src.rglob("*"):
-                if extra.is_file() and extra.name != "SKILL.md":
-                    (dest / extra.relative_to(src)).parent.mkdir(
-                        parents=True, exist_ok=True
-                    )
-                    shutil.copy2(extra, dest / extra.relative_to(src))
-            target.write_text(wanted, encoding="utf-8")
-        rows.append(
-            {"skill": name, "action": action, "path": str(dest), "version": version}
-        )
+    rows: list[dict] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        staged = _stage(Path(tmp), version)
+        for h in homes:
+            for name in user_skills():
+                replace = force or _ours(h, name)
+                for row in install(staged, homes=[h], only=[name], copy=True, force=replace, dry_run=dry_run):
+                    rows.append({**row, "source": str(data_path("skills", name)), "version": version})
     return rows

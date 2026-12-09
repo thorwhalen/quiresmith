@@ -1,33 +1,50 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "quiresmith map.yaml",
-  "description": "The single source of a project's map: what each top-level area holds, which kinds of issue touch it and which roles write there. AGENTS.md's routing table is generated from it.",
+  "description": "The single source of a project's map: what each top-level area holds, which kinds of issue touch it and which roles write there. AGENTS.md's tables are generated from it; the kinds and their routes come from the label list.",
   "type": "object",
-  "required": ["areas"],
+  "required": [
+    "areas"
+  ],
   "properties": {
     "areas": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["path", "holds"],
+        "required": [
+          "path",
+          "holds"
+        ],
         "properties": {
-          "path": {"type": "string", "pattern": "^[^/].*/$", "description": "Top-level folder, with a trailing slash."},
-          "holds": {"type": "string"},
-          "kinds": {"type": "array", "items": {"type": "string"}},
-          "roles": {"type": "array", "items": {"type": "string"}},
-          "rules": {"type": "string", "description": "Path of the area's rule file under .claude/rules/."},
-          "generated": {"type": "boolean"}
+          "path": {
+            "type": "string",
+            "pattern": "^[^/].*/$",
+            "description": "Top-level folder, with a trailing slash."
+          },
+          "holds": {
+            "type": "string"
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Kinds of work (label names) that touch this area; each must be a label."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rules": {
+            "type": "string",
+            "description": "Path of the area's rule file under .claude/rules/."
+          },
+          "generated": {
+            "type": "boolean"
+          }
         },
-        "additionalProperties": false
-      }
-    },
-    "routes": {
-      "type": "object",
-      "description": "Overrides of the package's routes.yaml, by kind.",
-      "additionalProperties": {
-        "type": "object",
-        "required": ["to"],
-        "properties": {"to": {"type": "string"}, "then": {"type": "string"}},
         "additionalProperties": false
       }
     }

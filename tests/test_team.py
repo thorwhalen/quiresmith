@@ -174,3 +174,28 @@ def test_duplicate_ids_and_same_anchor_twice(roles_dir):
     ]}  # fmt: skip
     rules = {f["rule"] for f in team.lint_overlay(overlay, {}, body)}
     assert {"item-id", "anchor-twice"} <= rules
+
+
+def test_a_new_version_is_behind_until_upgrade(project, monkeypatch):
+    agent = project / ".claude" / "agents" / "editor.md"
+    skill = project / ".claude" / "skills" / "quiresmith-work" / "SKILL.md"
+    before = agent.read_text(), skill.read_text()
+    monkeypatch.setattr(team, "package_version", lambda: "9.9.9")
+    result = quiresmith.team_render(project)
+    assert {r["action"] for r in result["rendered"]} == {"behind"}
+    assert (agent.read_text(), skill.read_text()) == before
+    roster = yaml.safe_load((project / "team" / "team.yaml").read_text())
+    assert roster["roles"]["editor"]["base_version"] != "9.9.9"
+    assert any(f["rule"] == "behind" for f in quiresmith.team_check(project)["findings"])
+
+    upgraded = quiresmith.team_upgrade(project)
+    assert upgraded["ok"]
+    assert agent.read_text() != before[0] and "quiresmith 9.9.9" in agent.read_text()
+    roster = yaml.safe_load((project / "team" / "team.yaml").read_text())
+    assert roster["roles"]["editor"]["base_version"] == "9.9.9"
+    assert roster["skills_version"] == "9.9.9"
+    rows = [r for r in _ledger(project) if r["action"] == "upgrade"]
+    assert {r["role"] for r in rows} >= {"editor", "skill:quiresmith-work"}
+    assert all(r["from_version"] != "9.9.9" for r in rows)
+    again = quiresmith.team_render(project)
+    assert {r["action"] for r in again["rendered"]} == {"unchanged"}

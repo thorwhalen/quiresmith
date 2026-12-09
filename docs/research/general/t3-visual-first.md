@@ -4,7 +4,7 @@
 
 ## Summary and recommendation
 
-- Treat the evidence for "pictures help" as conditional, not general. Mayer's corpus gives a pooled effect of g = 0.37 [1]; the spatial contiguity effect is larger (g = 0.63 [2]) but its mechanism is contested [3], and benefits shrink or reverse for experienced readers (expertise reversal [4]). A fleet-operations book will have readers at several expertise levels, so layering (not one fixed density) is the safe design.
+- Treat the evidence for "pictures help" as conditional, not general. Mayer's corpus gives a pooled effect of g = 0.37 [1]; the spatial contiguity effect is larger (g = 0.63 [2]) but its mechanism is contested [3], and benefits shrink or reverse for experienced readers (expertise reversal [4]). A book read by people at several expertise levels, so layering (not one fixed density) is the safe design.
 - Larkin and Simon's argument is the strongest support for diagram-first design, and also the strongest limit: a diagram helps only when it is built to exploit spatial grouping and indexing [5]. The package should require each figure to state what it lets the reader see without computing, and reject decorative figures.
 - Skimmers: the NN/g eye-tracking line shows F-shaped scanning of unformatted text, mitigated by headings, bold key terms and front-loaded points [6]. This is web evidence, not book evidence; apply it to the HTML output and treat the PDF as an extrapolation.
 - Adopt "assertion-evidence" figure titles (a sentence that states the point above the figure). Evidence is from teaching slides, two conference studies [7], not books; label it as transferred.
@@ -93,7 +93,7 @@ Proposed metric (my estimate, no study found that sets thresholds for books): pe
 | Figures with literal colours outside tokens | 0 | Single visual system |
 | Share of figures that are decorative | 0 (coherence [14]) | Reviewer judgment, not mechanical |
 
-A warning, not a failure, should be the default for the first two, and the thresholds should be tuned after the owner reads one chapter. Coherence evidence argues against meeting density by adding decoration [14].
+A warning, not a failure, should be the default for the first two, and the thresholds should be tuned after an intended reader reads one chapter. Coherence evidence argues against meeting density by adding decoration [14].
 
 ## Standard terminology
 
@@ -117,7 +117,7 @@ A warning, not a failure, should be the default for the first two, and the thres
 - Accessibility: alt text, contrast, and colour-blind safe palettes; the PDF needs tagged output.
 - Figure licensing and provenance: figures derived from private notes must not enter a public repo.
 - How agents verify a figure: render to image, then a vision check against the caption and prose.
-- Cost of maintenance when the fleet changes: figures from code can go stale; link each to the claim it supports so the verify loop can flag it.
+- Cost of maintenance when the subject changes: figures from code can go stale; link each to the claim it supports so the verify loop can flag it.
 - Whether readers want the collapsed layers in print at all.
 
 ## Open questions

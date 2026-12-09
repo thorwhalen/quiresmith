@@ -10,7 +10,7 @@
 - Keep conditional blocks few and semantic (`.detail`, `.visual`) and map them to profiles in one table, in the DITA manner (profile = set of attribute values; the filter file lives outside the content) [8].
 - The package should ship: a `_quarto.yml` template, two profile files, an `agent` edition build that also writes a concatenated `llms-full.txt` (Quarto does not document one; we would build it from the per-page files, label: our inference), a link/anchor check, and an `AGENTS.md` for the repo [9].
 - For articles: render each article as standalone Markdown/HTML from the same source and hand it to the in-house Substack-draft tool; neither Substack nor Medium documents file or docx import, only URL-based import [10][11].
-- Local state on this Mac: pandoc 3.5 and weasyprint are installed; quarto, typst and mdbook are not. Installing Quarto is the one setup step.
+- Requirement: a Quarto-based path needs Quarto installed (it bundles Pandoc and Typst); a WeasyPrint path needs the Pango system library. Neither is needed for the default HTML path.
 
 ## 1. Toolchain comparison
 

@@ -21,6 +21,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .settings import load_settings
 from .util import (
     QuiresmithError,
     append_jsonl,
@@ -37,7 +38,8 @@ from .util import (
 )
 
 __all__ = [
-    "PROJECT_SKILLS",
+    "project_skills",
+    "upgrade",
     "base_roles",
     "render_role",
     "file_status",
@@ -48,8 +50,6 @@ __all__ = [
     "retire",
 ]
 
-#: The skills rendered into every project; ``setup`` is installed at user level instead.
-PROJECT_SKILLS = ("capture", "work", "publish", "team")
 
 ITEM_KINDS = ("add", "override", "remove")
 ITEM_STATUSES = ("proposed", "active", "retired")
@@ -64,8 +64,8 @@ _MARK = re.compile(
 # --------------------------------------------------------------------------- base
 
 
-def _limits() -> dict:
-    return read_yaml(data_path("checks.yaml"), {}).get("team", {})
+def _limits(limits: dict | None) -> dict:
+    return limits if limits is not None else load_settings().get("team", {})
 
 
 def base_roles(roles_dir: str | Path | None = None) -> list[str]:
@@ -193,10 +193,18 @@ def _widening(field: str, base_value: Any, new_value: Any) -> bool:
 
 
 def lint_overlay(
-    overlay: dict, base_meta: dict, base_body: str, *, role: str | None = None
+    overlay: dict,
+    base_meta: dict,
+    base_body: str,
+    *,
+    role: str | None = None,
+    limits: dict | None = None,
 ) -> list[dict]:
-    """Findings for one overlay against its base: schema, ids, anchors, budget, widening."""
-    limits = _limits()
+    """Findings for one overlay against its base: schema, ids, anchors, budget, widening.
+
+    ``limits`` is the ``team`` section of the settings (default: the package's).
+    """
+    limits = _limits(limits)
     where = {"file": f"team/overlays/{role or overlay.get('role', '?')}.yaml"}
     out: list[dict] = []
     if role and overlay.get("role") not in (None, role):
@@ -322,9 +330,9 @@ def lint_overlay(
     return out
 
 
-def _apply_frontmatter(base_meta: dict, overlay: dict) -> dict:
+def _apply_frontmatter(base_meta: dict, overlay: dict, limits: dict | None = None) -> dict:
     meta = dict(base_meta)
-    widening_fields = set(_limits().get("widening_fields", []))
+    widening_fields = set(_limits(limits).get("widening_fields", []))
     for field, change in (overlay.get("frontmatter") or {}).items():
         if not isinstance(change, dict) or "value" not in change:
             continue
@@ -362,13 +370,19 @@ def _apply_items(body: str, overlay: dict) -> str:
     return body
 
 
+# extraction candidate: coact (a base-plus-overlay agent renderer is what coact's
+# emit_agent would need to specialize any skill-derived agent per project)
 def render_role(
-    role: str, overlay: dict | None = None, *, roles_dir: str | Path | None = None
+    role: str,
+    overlay: dict | None = None,
+    *,
+    roles_dir: str | Path | None = None,
+    limits: dict | None = None,
 ) -> str:
     """The text of ``.claude/agents/<role>.md`` for a base and an (optional) overlay."""
     base_meta, base_body = _load_base(role, roles_dir)
     overlay = overlay or {}
-    meta = _apply_frontmatter(base_meta, overlay)
+    meta = _apply_frontmatter(base_meta, overlay, limits)
     body = _apply_items(base_body, overlay)
     content = join_front_matter(meta, "\n" + body)
     return _stamp(
@@ -377,9 +391,19 @@ def render_role(
     )
 
 
-def _render_skill(verb: str, skills_dir: str | Path | None) -> str:
+def project_skills(skills_dir: str | Path | None = None) -> list[str]:
+    """The skills rendered into every project: the folders of ``data/project_skills/``.
+
+    >>> project_skills()
+    ['quiresmith-capture', 'quiresmith-publish', 'quiresmith-team', 'quiresmith-work']
+    """
     root = Path(skills_dir) if skills_dir else data_path("project_skills")
-    text = (root / f"quiresmith-{verb}" / "SKILL.md").read_text(encoding="utf-8")
+    return sorted(p.name for p in root.iterdir() if (p / "SKILL.md").exists())
+
+
+def _render_skill(name: str, skills_dir: str | Path | None) -> str:
+    root = Path(skills_dir) if skills_dir else data_path("project_skills")
+    text = (root / name / "SKILL.md").read_text(encoding="utf-8")
     return _stamp(text, source="it is re-rendered by `quiresmith team render`.")
 
 
@@ -432,127 +456,153 @@ def _write_generated(
     return "render", []
 
 
+def _roster(path: Path) -> dict:
+    roster = read_yaml(path, {}) or {}
+    roster.setdefault("package", "quiresmith")
+    roster["roles"] = roster.get("roles") or {}
+    return roster
+
+
+def _write_roster(path: Path, roster: dict) -> None:
+    if path.exists() and read_yaml(path, {}) == roster:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    header = (
+        "# The team roster: each role's mode (base | overlay | fork) and the base version\n"
+        "# it was rendered from, and the version of the project skills. Maintained by\n"
+        "# `quiresmith team render` and `quiresmith team upgrade`.\n"
+    )
+    path.write_text(header + dump_yaml(roster), encoding="utf-8")
+
+
 def render(
     project: str | Path = ".",
     *,
     roles: list[str] | None = None,
     force: bool = False,
+    upgrade: bool = False,
     by: str = "quiresmith",
+    settings: dict | None = None,
     roles_dir: str | Path | None = None,
     skills_dir: str | Path | None = None,
 ) -> dict:
     """Render every role agent and project skill into ``project/.claude/``. Idempotent.
 
-    A role whose overlay has an error (a broken anchor, a duplicate id) is held on its
-    current file; the other roles go on. A role in ``fork`` mode is the project's own
-    and is never rendered. Rendering twice changes nothing, the ledger included.
+    A role is rendered from the base version recorded for it in ``team/team.yaml``.
+    When the installed quiresmith differs, the role keeps its file and is reported
+    ``behind``; only ``upgrade`` (the ``team upgrade`` verb) renders it from the
+    installed base and moves its ``base_version``. A role whose overlay has an error (a
+    broken anchor, a duplicate id) is ``held`` on its current file; the other roles go
+    on. A role in ``fork`` mode is the project's own and is never rendered. Rendering
+    twice changes nothing, the ledger included.
+
+    ``roles_dir`` and ``skills_dir`` are test hooks (fixture bases), not seams.
     """
     project = Path(project)
     p = _paths(project)
     version = package_version()
-    roster = read_yaml(p["roster"], {}) or {}
-    roster.setdefault("package", "quiresmith")
-    entries = roster.setdefault("roles", {}) or {}
-    roster["roles"] = entries
+    limits = (settings or load_settings(project)).get("team", {})
+    roster = _roster(p["roster"])
+    entries = roster["roles"]
     results, findings = [], []
+
+    def behind(name: str, pinned: str, rel: str) -> None:
+        results.append({"name": name, "action": "behind", "file": rel})
+        findings.append(
+            finding("warning", "behind", f"{name} is pinned to {pinned}; installed is {version}. Run `quiresmith team upgrade`", file=rel)
+        )
+
     for role in roles or base_roles(roles_dir):
         entry = entries.get(role) or {}
+        target = p["agents"] / f"{role}.md"
+        rel = str(target.relative_to(project))
         if entry.get("mode") == "fork":
-            results.append({"role": role, "action": "fork"})
+            results.append({"role": role, "action": "fork", "file": rel})
+            continue
+        pinned = entry.get("base_version")
+        if pinned and pinned != version and not upgrade:
+            behind(role, pinned, rel)
             continue
         overlay = _read_overlay(project, role)
         base_meta, base_body = _load_base(role, roles_dir)
-        problems = (
-            lint_overlay(overlay, base_meta, base_body, role=role) if overlay else []
-        )
+        problems = lint_overlay(overlay, base_meta, base_body, role=role, limits=limits) if overlay else []
         findings += problems
         if any(f["level"] == "error" for f in problems):
-            results.append({"role": role, "action": "held"})
+            results.append({"role": role, "action": "held", "file": rel})
             continue
-        target = p["agents"] / f"{role}.md"
-        action, extra = _write_generated(
-            target, render_role(role, overlay, roles_dir=roles_dir), force=force
-        )
+        action, extra = _write_generated(target, render_role(role, overlay, roles_dir=roles_dir, limits=limits), force=force)
         findings += extra
-        mode = (
-            "overlay"
-            if (overlay.get("items") or overlay.get("frontmatter"))
-            else "base"
-        )
+        if action == "skipped":
+            results.append({"role": role, "action": action, "file": rel})
+            continue
+        mode = "overlay" if (overlay.get("items") or overlay.get("frontmatter")) else "base"
+        moved = bool(pinned) and pinned != version
         if action == "render":
-            _ledger(
-                project,
-                role=role,
-                action="render",
-                by=by,
-                base_version=version,
-                mode=mode,
-            )
-        if action != "skipped":
-            entries[role] = {
-                "mode": mode,
-                "base_version": version
-                if action == "render"
-                else entry.get("base_version", version),
-            }
-        results.append(
-            {"role": role, "action": action, "file": str(target.relative_to(project))}
-        )
-    for verb in PROJECT_SKILLS:
-        target = p["skills"] / f"quiresmith-{verb}" / "SKILL.md"
-        action, extra = _write_generated(
-            target, _render_skill(verb, skills_dir), force=force
-        )
-        findings += extra
-        if action == "render":
-            _ledger(
-                project,
-                role=f"skill:{verb}",
-                action="render",
-                by=by,
-                base_version=version,
-            )
-        results.append(
-            {
-                "skill": f"quiresmith-{verb}",
-                "action": action,
-                "file": str(target.relative_to(project)),
-            }
-        )
+            row = {"role": role, "action": "upgrade" if moved else "render", "by": by, "base_version": version, "mode": mode}
+            if moved:
+                row["from_version"] = pinned
+            _ledger(project, **row)
+        entries[role] = {"mode": mode, "base_version": version}
+        results.append({"role": role, "action": "upgrade" if moved and action == "render" else action, "file": rel})
+
+    pinned = roster.get("skills_version")
+    generated = [
+        (p["skills"] / name / "SKILL.md", _render_skill(name, skills_dir), f"skill:{name}")
+        for name in project_skills(skills_dir)
+    ]
     guard = data_path("hooks", "claims_guard.py").read_text(encoding="utf-8")
-    target = p["hooks"] / "quiresmith_claims_guard.py"
-    action, extra = _write_generated(
-        target,
-        _stamp(guard, source="re-rendered by `quiresmith team render`.", comment="py"),
-        force=force,
+    generated.append(
+        (p["hooks"] / "quiresmith_claims_guard.py", _stamp(guard, source="re-rendered by `quiresmith team render`.", comment="py"), "hook:claims_guard")
     )
-    findings += extra
-    results.append(
-        {
-            "hook": target.name,
-            "action": action,
-            "file": str(target.relative_to(project)),
-        }
-    )
-    new_roster = dump_yaml(roster)
-    if not p["roster"].exists() or read_yaml(p["roster"], {}) != roster:
-        p["roster"].parent.mkdir(parents=True, exist_ok=True)
-        header = "# The team roster: each role's mode (base | overlay | fork) and the base\n# version it was last rendered from. Maintained by `quiresmith team render`.\n"
-        p["roster"].write_text(header + new_roster, encoding="utf-8")
+    if pinned and pinned != version and not upgrade:
+        for target, _, name in generated:
+            behind(name, pinned, str(target.relative_to(project)))
+    else:
+        all_written = True
+        for target, content, name in generated:
+            action, extra = _write_generated(target, content, force=force)
+            findings += extra
+            all_written &= action != "skipped"
+            moved = bool(pinned) and pinned != version
+            if action == "render":
+                row = {"role": name, "action": "upgrade" if moved else "render", "by": by, "base_version": version}
+                if moved:
+                    row["from_version"] = pinned
+                _ledger(project, **row)
+            results.append({"name": name, "action": action, "file": str(target.relative_to(project))})
+        if all_written:
+            roster["skills_version"] = version
+    _write_roster(p["roster"], roster)
     return report(findings, rendered=results)
+
+
+def upgrade(project: str | Path = ".", **kwargs: Any) -> dict:
+    """Render every role and skill from the installed base and move their pinned versions.
+
+    Each moved role gets an ``upgrade`` ledger line naming both versions. A role with a
+    broken anchor is held on its old file and old version; the others still move.
+    """
+    return render(project, upgrade=True, **kwargs)
 
 
 def check(
     project: str | Path = ".",
     *,
+    settings: dict | None = None,
     roles_dir: str | Path | None = None,
+    skills_dir: str | Path | None = None,
 ) -> dict:
-    """Check the team without writing: overlays, hand edits, roles behind the installed base."""
+    """Check the team without writing: overlays, hand edits, roles behind the installed base.
+
+    ``roles_dir`` and ``skills_dir`` are test hooks, not seams.
+    """
     project = Path(project)
     p = _paths(project)
     version = package_version()
-    roster = (read_yaml(p["roster"], {}) or {}).get("roles") or {}
-    max_lines = _limits().get("max_rendered_lines", 150)
+    full_roster = _roster(p["roster"])
+    roster = full_roster["roles"]
+    limits = (settings or load_settings(project)).get("team", {})
+    max_lines = limits.get("max_rendered_lines", 150)
     findings: list[dict] = []
     for role in base_roles(roles_dir):
         entry = roster.get(role) or {}
@@ -562,7 +612,7 @@ def check(
         overlay = _read_overlay(project, role)
         base_meta, base_body = _load_base(role, roles_dir)
         if overlay:
-            findings += lint_overlay(overlay, base_meta, base_body, role=role)
+            findings += lint_overlay(overlay, base_meta, base_body, role=role, limits=limits)
         status = file_status(target)
         rel = str(target.relative_to(project))
         if status == "missing":
@@ -588,7 +638,7 @@ def check(
                 finding(
                     "warning",
                     "behind",
-                    f"{role} was rendered from {entry['base_version']}; installed is {version}",
+                    f"{role} was rendered from {entry['base_version']}; installed is {version}. Run `quiresmith team upgrade`",
                     file=rel,
                 )
             )
@@ -604,8 +654,13 @@ def check(
                     file=rel,
                 )
             )
-    for verb in PROJECT_SKILLS:
-        target = p["skills"] / f"quiresmith-{verb}" / "SKILL.md"
+    pinned = full_roster.get("skills_version")
+    if pinned and pinned != version:
+        findings.append(
+            finding("warning", "behind", f"project skills were rendered from {pinned}; installed is {version}. Run `quiresmith team upgrade`", file="team/team.yaml")
+        )
+    for name in project_skills(skills_dir):
+        target = p["skills"] / name / "SKILL.md"
         status = file_status(target)
         rel = str(target.relative_to(project))
         if status in ("hand-edited", "foreign"):

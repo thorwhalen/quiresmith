@@ -24,19 +24,19 @@ from string import Template
 
 from . import repomap, team
 from .kit import default_editions_text
+from .labels import issue_forms
+from .settings import CONFIG_FILE, label_set
 from .util import (
     Runner,
     data_path,
     dump_yaml,
     package_version,
-    read_yaml,
     subprocess_runner,
 )
 
 __all__ = ["init", "sync", "slugify"]
 
 _TEXT_SUFFIXES = {".md", ".yaml", ".yml", ".json", ".jsonl", ".txt", ""}
-CONFIG_FILE = ".quiresmith.yaml"
 
 
 def slugify(text: str) -> str:
@@ -184,11 +184,11 @@ def _repo_commands(
 
 
 def _sync_issue_forms(project: Path) -> list[dict]:
+    """Write one issue form per label that has a ``form`` (tool-owned, from the label list)."""
     out = []
     target = project / ".github" / "ISSUE_TEMPLATE"
-    for src in sorted(data_path("issue_forms").glob("*.yml")):
-        dst = target / src.name
-        text = src.read_text(encoding="utf-8")
+    for name, text in issue_forms(label_set(project)).items():
+        dst = target / name
         if dst.exists() and dst.read_text(encoding="utf-8") == text:
             out.append({"file": str(dst.relative_to(project)), "action": "unchanged"})
             continue
@@ -201,17 +201,13 @@ def _sync_issue_forms(project: Path) -> list[dict]:
 def sync(path: str = ".", *, force: bool = False) -> dict:
     """Regenerate every tool-owned file: the map region, issue forms, agents, skills, hook.
 
-    Records the syncing version in ``.quiresmith.yaml``. Never touches a project-owned file.
+    Never touches a project-owned file (``.quiresmith.yaml`` included: the versions the
+    team was rendered from are in ``team/team.yaml``).
     """
     project = Path(path).expanduser().resolve()
     files = [repomap.write_map(project)]
     files += _sync_issue_forms(project)
     rendered = team.render(project, force=force)
-    config_path = project / CONFIG_FILE
-    config = read_yaml(config_path, {}) or {}
-    if config.get("synced_with") != package_version():
-        config["synced_with"] = package_version()
-        config_path.write_text(dump_yaml(config), encoding="utf-8")
     return {
         "ok": rendered["ok"],
         "files": files,

@@ -16,7 +16,7 @@ authors = [
     { name = "Thor Whalen" },
 ]
 dependencies = [
-    "bindmark",
+    "bindmark>=0.0.1,<0.1",
     "cw>=0.1,<0.2",
     "pyyaml>=6",
 ]
@@ -44,10 +44,14 @@ docs = [
 skip-excluded-dirs = true
 
 [tool.hatch.build.targets.sdist]
-exclude = [
-    ".claude",
-    ".github",
-    "scrap",
+include = [
+    "quiresmith",
+    "tests",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "REUSE.toml",
+    "pyproject.toml",
 ]
 
 [tool.ruff]

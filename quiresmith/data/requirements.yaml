@@ -20,15 +20,7 @@
   level: required
   why: "builds editions and runs the edition and figure checks"
   fix: "pip install bindmark"
-- name: lychee
-  level: optional
-  why: "faster, fuller link checks"
-  fix: "https://github.com/lycheeverse/lychee#installation"
-- name: vale
-  level: optional
-  why: "house-style prose checks"
-  fix: "https://vale.sh/docs/install"
 - name: mmdc
   level: optional
-  why: "renders Mermaid diagrams to SVG before the build (needs Node)"
+  why: "renders Mermaid diagrams to SVG before the build (needs Node); used by the figure maker"
   fix: "npm install -g @mermaid-js/mermaid-cli"

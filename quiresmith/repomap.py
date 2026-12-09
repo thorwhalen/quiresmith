@@ -3,28 +3,23 @@
 The map lists each top-level area (what it holds, the kinds of issue that touch it,
 the roles that write there, its rule file). :func:`write_map` renders two tables into
 ``AGENTS.md`` between two markers, leaving everything outside them to the project:
-"where things go" from the areas, and "who does what" from the routing table (the
-package's ``routes.yaml``, overridden per kind by a ``routes:`` mapping in
-``map.yaml``). :func:`check_map` compares the map with the folders and the file.
+"where things go" from the areas, and "who does what" from the routes carried by the
+label list (:func:`quiresmith.settings.label_set`, the one list of kinds).
+:func:`check_map` compares the map with the folders, the labels and the file.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from .util import (
-    QuiresmithError,
-    data_path,
-    finding,
-    read_yaml,
-    report,
-)
+from .settings import label_set, load_settings
+from .settings import routes as label_routes
+from .util import QuiresmithError, data_path, finding, read_yaml, report, split_front_matter
 
 __all__ = [
     "BEGIN",
     "END",
     "load_map",
-    "routes",
     "render_tables",
     "write_map",
     "check_map",
@@ -87,17 +82,7 @@ def validate_map(data: object) -> list[str]:
         if name in seen:
             problems.append(f"area {name!r} listed twice")
         seen.add(name)
-    for kind, route in (data.get("routes") or {}).items():
-        if not isinstance(route, dict) or "to" not in route:
-            problems.append(f"route {kind!r}: needs a `to`")
     return problems
-
-
-def routes(map_data: dict | None = None) -> dict:
-    """The routing table: the package's defaults, overridden by the map's ``routes``."""
-    table = dict(read_yaml(data_path("routes.yaml"), {}))
-    table.update((map_data or {}).get("routes") or {})
-    return table
 
 
 def _cell(value) -> str:
@@ -108,11 +93,11 @@ def _cell(value) -> str:
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
-def render_tables(map_data: dict) -> str:
-    """The Markdown that goes between the markers.
+def render_tables(map_data: dict, routes: dict | None = None) -> str:
+    """The Markdown that goes between the markers; ``routes`` default to the package's labels.
 
-    >>> print(render_tables({"areas": [{"path": "notes/", "holds": "Notes."}],
-    ...                      "routes": {"idea": {"to": "main"}}}).splitlines()[6])
+    >>> print(render_tables({"areas": [{"path": "notes/", "holds": "Notes."}]},
+    ...                     {"idea": {"to": "main"}}).splitlines()[6])
     | `notes/` | Notes. |  |  |  |
     """
     lines = [
@@ -131,7 +116,7 @@ def render_tables(map_data: dict) -> str:
             f"| `{area['path']}` | {holds} | {_cell(area.get('kinds'))} | "
             f"{_cell(area.get('roles'))} | {_cell([area['rules']] if area.get('rules') else None)} |"
         )
-    table = routes(map_data)
+    table = label_routes() if routes is None else routes
     route_lines = [
         "",
         "## Who does what",
@@ -173,7 +158,7 @@ def write_map(project: str | Path = ".", *, target: str = "AGENTS.md") -> dict:
     map_data = load_map(project)
     path = project / target
     old = path.read_text(encoding="utf-8") if path.exists() else ""
-    new = _replace_region(old, render_tables(map_data))
+    new = _replace_region(old, render_tables(map_data, label_routes(project)))
     changed = new != old
     if changed:
         path.write_text(new, encoding="utf-8")
@@ -181,29 +166,37 @@ def write_map(project: str | Path = ".", *, target: str = "AGENTS.md") -> dict:
 
 
 def _rule_paths(rule_file: Path) -> list[str]:
-    from .util import split_front_matter
-
     meta, _ = split_front_matter(rule_file.read_text(encoding="utf-8"))
     paths = meta.get("paths") or []
     return [paths] if isinstance(paths, str) else list(paths)
 
 
-def check_map(project: str | Path = ".", *, target: str = "AGENTS.md") -> dict:
+def check_map(
+    project: str | Path = ".", *, target: str = "AGENTS.md", settings: dict | None = None
+) -> dict:
     """Compare the map with the folders and with ``target``; return a report.
 
     Errors: a top-level folder with no entry, an entry whose folder is missing (unless
-    ``generated``), a table that differs from what the map generates. Warnings: a root
+    ``generated``), a kind that is not a label, a table that differs from what the map
+    generates. Warnings: a root
     file over the line limit, a ``CLAUDE.md`` that does not import ``AGENTS.md``, a rule
     file whose ``paths`` do not cover its area.
     """
     project = Path(project)
-    limits = read_yaml(data_path("checks.yaml"), {}).get("map", {})
+    limits = (settings or load_settings(project)).get("map", {})
     findings: list[dict] = []
     try:
         map_data = load_map(project)
     except QuiresmithError as e:
         return report([finding("error", "map-invalid", str(e), file="map.yaml")])
     listed = {a["path"].rstrip("/") for a in map_data["areas"]}
+    kinds = {e["name"] for e in label_set(project)}
+    for area in map_data["areas"]:
+        for kind in area.get("kinds") or []:
+            if kind not in kinds:
+                findings.append(
+                    finding("error", "map-kind", f"area {area['path']}: kind {kind!r} is not a label", file="map.yaml")
+                )
     ignored = set(limits.get("ignore_top_level", []))
     for child in sorted(project.iterdir()):
         if (
@@ -268,7 +261,7 @@ def check_map(project: str | Path = ".", *, target: str = "AGENTS.md") -> dict:
         )
     else:
         text = path.read_text(encoding="utf-8")
-        if _replace_region(text, render_tables(map_data)) != text:
+        if _replace_region(text, render_tables(map_data, label_routes(project))) != text:
             findings.append(
                 finding(
                     "error",
