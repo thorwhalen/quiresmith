@@ -12,6 +12,7 @@ Map of the code (each module has a docstring; read it before changing the module
 
 Rules:
 
+- `data/skills/` holds only what may live at user level (`quiresmith-setup`): fleet tooling links everything there into the user's Claude homes. Project skills are templates in `data/project_skills/`, rendered into each project; never put them in `data/skills/` (a test enforces it).
 - The skill and agent files under `data/` are templates rendered into user projects. They must stay free of anything specific to one project, person or machine: this is a public repository.
 - Values (labels, routes, thresholds, requirements) are data in `data/*.yaml`, not constants in code.
 - Run `pytest --doctest-modules quiresmith tests`. The bindmark tests skip when bindmark is not importable.

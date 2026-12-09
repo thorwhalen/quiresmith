@@ -378,7 +378,7 @@ def render_role(
 
 
 def _render_skill(verb: str, skills_dir: str | Path | None) -> str:
-    root = Path(skills_dir) if skills_dir else data_path("skills")
+    root = Path(skills_dir) if skills_dir else data_path("project_skills")
     text = (root / f"quiresmith-{verb}" / "SKILL.md").read_text(encoding="utf-8")
     return _stamp(text, source="it is re-rendered by `quiresmith team render`.")
 

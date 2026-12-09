@@ -195,7 +195,9 @@ def test_cli_expected_error_is_one_line(tmp_path, capsys):
 def test_skill_templates_are_spec_clean():
     from quiresmith.util import split_front_matter
 
-    for folder in sorted(data_path("skills").iterdir()):
+    folders = [*data_path("skills").iterdir(), *data_path("project_skills").iterdir()]
+    assert len(folders) == 5
+    for folder in sorted(folders):
         meta, _ = split_front_matter((folder / "SKILL.md").read_text())
         assert meta["name"] == folder.name
         assert set(meta) <= {
@@ -270,3 +272,9 @@ def test_install_skills_leaves_a_foreign_folder_alone(tmp_path):
         "conflict"
     ]
     assert "Someone else's." in (dest / "SKILL.md").read_text()
+
+
+def test_only_the_setup_skill_is_user_level():
+    # data/skills/ is what fleet tooling links into a user's Claude home; the project
+    # skills are templates rendered into each project and must not live there.
+    assert sorted(p.name for p in data_path("skills").iterdir()) == ["quiresmith-setup"]
