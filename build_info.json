@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-09T10:10:20Z",
+  "built_at": "2026-12-09T10:13:42Z",
   "package": {
     "name": "quiresmith",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "display_name": "quiresmith",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "94bdb0812e0df056357f3b780ec6f3f806c072a4",
-    "short_commit": "94bdb08",
+    "commit": "c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa",
+    "short_commit": "c87cd5a",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/quiresmith",
-    "commit_url": "https://github.com/thorwhalen/quiresmith/commit/94bdb0812e0df056357f3b780ec6f3f806c072a4",
+    "commit_url": "https://github.com/thorwhalen/quiresmith/commit/c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/quiresmith",
-    "sha": "94bdb0812e0df056357f3b780ec6f3f806c072a4",
+    "sha": "c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48278061322",
-    "run_url": "https://github.com/thorwhalen/quiresmith/actions/runs/48278061322",
+    "run_id": "48278660739",
+    "run_url": "https://github.com/thorwhalen/quiresmith/actions/runs/48278660739",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,20 +56,20 @@
   },
   "site": {
     "modules_documented": 10,
-    "objects_documented": 85
+    "objects_documented": 86
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.2",
+    "latest": "0.0.3",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/quiresmith && cd quiresmith\ngit checkout 94bdb0812e0df056357f3b780ec6f3f806c072a4\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/quiresmith && cd quiresmith\ngit checkout c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.1) is behind the latest release on PyPI (0.0.2): `pip install quiresmith` gives newer code than these docs describe."
+      "The documented version (0.0.2) is behind the latest release on PyPI (0.0.3): `pip install quiresmith` gives newer code than these docs describe."
     ]
   }
 }

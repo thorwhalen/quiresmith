@@ -103,6 +103,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#quiresmith.util.package_version"><code class="docutils literal notranslate"><span class="pre">package_version()</span></code></a></li>
 <li><a class="reference internal" href="#quiresmith.util.read_jsonl"><code class="docutils literal notranslate"><span class="pre">read_jsonl()</span></code></a></li>
 <li><a class="reference internal" href="#quiresmith.util.read_yaml"><code class="docutils literal notranslate"><span class="pre">read_yaml()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.rel_posix"><code class="docutils literal notranslate"><span class="pre">rel_posix()</span></code></a></li>
 <li><a class="reference internal" href="#quiresmith.util.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
 <li><a class="reference internal" href="#quiresmith.util.sha256_text"><code class="docutils literal notranslate"><span class="pre">sha256_text()</span></code></a></li>
 <li><a class="reference internal" href="#quiresmith.util.split_front_matter"><code class="docutils literal notranslate"><span class="pre">split_front_matter()</span></code></a></li>
@@ -194,19 +195,22 @@ test or a caller can swap it without patching <code class="docutils literal notr
 <tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.read_jsonl" title="quiresmith.util.read_jsonl"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_jsonl</span></code></a>(path)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(line</span> <span class="pre">number,</span> <span class="pre">parsed</span> <span class="pre">row)</span></code> for each non-blank line.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.subprocess_runner" title="quiresmith.util.subprocess_runner"><code class="xref py py-obj docutils literal notranslate"><span class="pre">subprocess_runner</span></code></a>(argv, *[, cwd])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.rel_posix" title="quiresmith.util.rel_posix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rel_posix</span></code></a>(path, root)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">path</span></code> relative to <code class="docutils literal notranslate"><span class="pre">root</span></code> in POSIX form, so reports read the same on every OS.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.subprocess_runner" title="quiresmith.util.subprocess_runner"><code class="xref py py-obj docutils literal notranslate"><span class="pre">subprocess_runner</span></code></a>(argv, *[, cwd])</p></td>
 <td><p>The default runner: run <code class="docutils literal notranslate"><span class="pre">argv</span></code>, capture text output, never raise on status.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.utc_now" title="quiresmith.util.utc_now"><code class="xref py py-obj docutils literal notranslate"><span class="pre">utc_now</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.utc_now" title="quiresmith.util.utc_now"><code class="xref py py-obj docutils literal notranslate"><span class="pre">utc_now</span></code></a>()</p></td>
 <td><p>The current UTC time, to the second, ISO 8601 with a <code class="docutils literal notranslate"><span class="pre">Z</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.package_version" title="quiresmith.util.package_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">package_version</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.package_version" title="quiresmith.util.package_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">package_version</span></code></a>()</p></td>
 <td><p>The installed quiresmith version, or <code class="docutils literal notranslate"><span class="pre">0+unknown</span></code> from a bare checkout.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.finding" title="quiresmith.util.finding"><code class="xref py py-obj docutils literal notranslate"><span class="pre">finding</span></code></a>(level, rule, message, **where)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.finding" title="quiresmith.util.finding"><code class="xref py py-obj docutils literal notranslate"><span class="pre">finding</span></code></a>(level, rule, message, **where)</p></td>
 <td><p>One check result: <code class="docutils literal notranslate"><span class="pre">level</span></code> is <code class="docutils literal notranslate"><span class="pre">error</span></code>, <code class="docutils literal notranslate"><span class="pre">warning</span></code> or <code class="docutils literal notranslate"><span class="pre">note</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.report" title="quiresmith.util.report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">report</span></code></a>(findings, **extra)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.report" title="quiresmith.util.report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">report</span></code></a>(findings, **extra)</p></td>
 <td><p>A check report: <code class="docutils literal notranslate"><span class="pre">ok</span></code> is false when any finding is an error.</p></td>
 </tr>
 </tbody>
@@ -355,6 +359,24 @@ checker can report every bad line at once.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.rel_posix">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">rel_posix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#rel_posix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.rel_posix" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">path</span></code> relative to <code class="docutils literal notranslate"><span class="pre">root</span></code> in POSIX form, so reports read the same on every OS.</p>
+<p>A path outside <code class="docutils literal notranslate"><span class="pre">root</span></code> is returned whole, still with forward slashes.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">rel_posix</span><span class="p">(</span><span class="s2">"/p/notes/a.md"</span><span class="p">,</span> <span class="s2">"/p"</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">'notes/a.md'</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">rel_posix</span><span class="p">(</span><span class="s2">"/elsewhere/b.md"</span><span class="p">,</span> <span class="s2">"/p"</span><span class="p">)</span>
+</span><span data-line="4"><span class="go">'/elsewhere/b.md'</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="quiresmith.util.report">
 <span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">findings</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extra</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#report"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.report" title="Link to this definition">#</a></dt>
 <dd><p>A check report: <code class="docutils literal notranslate"><span class="pre">ok</span></code> is false when any finding is an error.</p>
@@ -455,7 +477,7 @@ checker can report every bad line at once.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../_static/documentation_options.js?v=e3a6060d"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

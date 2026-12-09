@@ -23,6 +23,7 @@ quiresmith.util
       sha256_text
       append_jsonl
       read_jsonl
+      rel_posix
       subprocess_runner
       utc_now
       package_version

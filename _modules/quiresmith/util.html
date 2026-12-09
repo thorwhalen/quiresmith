@@ -155,194 +155,217 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="31">    <span class="s2">"sha256_text"</span><span class="p">,</span>
 </span><span data-line="32">    <span class="s2">"append_jsonl"</span><span class="p">,</span>
 </span><span data-line="33">    <span class="s2">"read_jsonl"</span><span class="p">,</span>
-</span><span data-line="34">    <span class="s2">"subprocess_runner"</span><span class="p">,</span>
-</span><span data-line="35">    <span class="s2">"utc_now"</span><span class="p">,</span>
-</span><span data-line="36">    <span class="s2">"package_version"</span><span class="p">,</span>
-</span><span data-line="37">    <span class="s2">"finding"</span><span class="p">,</span>
-</span><span data-line="38">    <span class="s2">"report"</span><span class="p">,</span>
-</span><span data-line="39"><span class="p">]</span>
-</span><span data-line="40">
+</span><span data-line="34">    <span class="s2">"rel_posix"</span><span class="p">,</span>
+</span><span data-line="35">    <span class="s2">"subprocess_runner"</span><span class="p">,</span>
+</span><span data-line="36">    <span class="s2">"utc_now"</span><span class="p">,</span>
+</span><span data-line="37">    <span class="s2">"package_version"</span><span class="p">,</span>
+</span><span data-line="38">    <span class="s2">"finding"</span><span class="p">,</span>
+</span><span data-line="39">    <span class="s2">"report"</span><span class="p">,</span>
+</span><span data-line="40"><span class="p">]</span>
 </span><span data-line="41">
+</span><span data-line="42">
 <div class="viewcode-block" id="QuiresmithError">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.QuiresmithError">[docs]</a>
-</span><span data-line="42"><span class="k">class</span><span class="w"> </span><span class="nc">QuiresmithError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
-</span><span data-line="43"><span class="w">    </span><span class="sd">"""An expected failure: what was asked cannot be done. Shown as one line."""</span></div>
+</span><span data-line="43"><span class="k">class</span><span class="w"> </span><span class="nc">QuiresmithError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+</span><span data-line="44"><span class="w">    </span><span class="sd">"""An expected failure: what was asked cannot be done. Shown as one line."""</span></div>
 
-</span><span data-line="44">
 </span><span data-line="45">
-</span><span data-line="46"><span class="c1">#: The package's data folder: labels, routes, roles, skills, templates.</span>
-</span><span data-line="47"><span class="n">DATA</span> <span class="o">=</span> <span class="n">resources</span><span class="o">.</span><span class="n">files</span><span class="p">(</span><span class="s2">"quiresmith"</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"data"</span>
-</span><span data-line="48">
-</span><span data-line="49"><span class="c1">#: How external programs are run: ``runner(argv) -&gt; CompletedProcess``-like.</span>
-</span><span data-line="50"><span class="n">Runner</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]],</span> <span class="n">Any</span><span class="p">]</span>
-</span><span data-line="51">
+</span><span data-line="46">
+</span><span data-line="47"><span class="c1">#: The package's data folder: labels, routes, roles, skills, templates.</span>
+</span><span data-line="48"><span class="n">DATA</span> <span class="o">=</span> <span class="n">resources</span><span class="o">.</span><span class="n">files</span><span class="p">(</span><span class="s2">"quiresmith"</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"data"</span>
+</span><span data-line="49">
+</span><span data-line="50"><span class="c1">#: How external programs are run: ``runner(argv) -&gt; CompletedProcess``-like.</span>
+</span><span data-line="51"><span class="n">Runner</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]],</span> <span class="n">Any</span><span class="p">]</span>
 </span><span data-line="52">
+</span><span data-line="53">
 <div class="viewcode-block" id="data_path">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.data_path">[docs]</a>
-</span><span data-line="53"><span class="k">def</span><span class="w"> </span><span class="nf">data_path</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="54"><span class="w">    </span><span class="sd">"""Path of a file or folder in the package data.</span>
-</span><span data-line="55">
-</span><span data-line="56"><span class="sd">    &gt;&gt;&gt; data_path("labels.yaml").name</span>
-</span><span data-line="57"><span class="sd">    'labels.yaml'</span>
-</span><span data-line="58"><span class="sd">    """</span>
-</span><span data-line="59">    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">DATA</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">)))</span></div>
+</span><span data-line="54"><span class="k">def</span><span class="w"> </span><span class="nf">data_path</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="55"><span class="w">    </span><span class="sd">"""Path of a file or folder in the package data.</span>
+</span><span data-line="56">
+</span><span data-line="57"><span class="sd">    &gt;&gt;&gt; data_path("labels.yaml").name</span>
+</span><span data-line="58"><span class="sd">    'labels.yaml'</span>
+</span><span data-line="59"><span class="sd">    """</span>
+</span><span data-line="60">    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">DATA</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">)))</span></div>
 
-</span><span data-line="60">
 </span><span data-line="61">
+</span><span data-line="62">
 <div class="viewcode-block" id="read_yaml">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.read_yaml">[docs]</a>
-</span><span data-line="62"><span class="k">def</span><span class="w"> </span><span class="nf">read_yaml</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="63"><span class="w">    </span><span class="sd">"""Parse a YAML file; ``default`` when it does not exist or is empty."""</span>
-</span><span data-line="64">    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span data-line="65">    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-</span><span data-line="66">        <span class="k">return</span> <span class="n">default</span>
-</span><span data-line="67">    <span class="n">value</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
-</span><span data-line="68">    <span class="k">return</span> <span class="n">default</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">value</span></div>
+</span><span data-line="63"><span class="k">def</span><span class="w"> </span><span class="nf">read_yaml</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="64"><span class="w">    </span><span class="sd">"""Parse a YAML file; ``default`` when it does not exist or is empty."""</span>
+</span><span data-line="65">    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span data-line="66">    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span data-line="67">        <span class="k">return</span> <span class="n">default</span>
+</span><span data-line="68">    <span class="n">value</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+</span><span data-line="69">    <span class="k">return</span> <span class="n">default</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">value</span></div>
 
-</span><span data-line="69">
 </span><span data-line="70">
+</span><span data-line="71">
 <div class="viewcode-block" id="dump_yaml">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.dump_yaml">[docs]</a>
-</span><span data-line="71"><span class="k">def</span><span class="w"> </span><span class="nf">dump_yaml</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="72"><span class="w">    </span><span class="sd">"""YAML text that keeps key order and reads like a person wrote it.</span>
-</span><span data-line="73">
-</span><span data-line="74"><span class="sd">    &gt;&gt;&gt; dump_yaml({"b": 1, "a": [1, 2]})</span>
-</span><span data-line="75"><span class="sd">    'b: 1\\na:\\n- 1\\n- 2\\n'</span>
-</span><span data-line="76"><span class="sd">    """</span>
-</span><span data-line="77">    <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">(</span>
-</span><span data-line="78">        <span class="n">value</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">allow_unicode</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">default_flow_style</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1000</span>
-</span><span data-line="79">    <span class="p">)</span></div>
+</span><span data-line="72"><span class="k">def</span><span class="w"> </span><span class="nf">dump_yaml</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="73"><span class="w">    </span><span class="sd">"""YAML text that keeps key order and reads like a person wrote it.</span>
+</span><span data-line="74">
+</span><span data-line="75"><span class="sd">    &gt;&gt;&gt; dump_yaml({"b": 1, "a": [1, 2]})</span>
+</span><span data-line="76"><span class="sd">    'b: 1\\na:\\n- 1\\n- 2\\n'</span>
+</span><span data-line="77"><span class="sd">    """</span>
+</span><span data-line="78">    <span class="k">return</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">(</span>
+</span><span data-line="79">        <span class="n">value</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">allow_unicode</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">default_flow_style</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1000</span>
+</span><span data-line="80">    <span class="p">)</span></div>
 
-</span><span data-line="80">
 </span><span data-line="81">
+</span><span data-line="82">
 <div class="viewcode-block" id="split_front_matter">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.split_front_matter">[docs]</a>
-</span><span data-line="82"><span class="k">def</span><span class="w"> </span><span class="nf">split_front_matter</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-</span><span data-line="83"><span class="w">    </span><span class="sd">"""``(front matter, body)`` of a Markdown text; ``({}, text)`` when it has none.</span>
-</span><span data-line="84">
-</span><span data-line="85"><span class="sd">    &gt;&gt;&gt; split_front_matter("---\\nname: x\\n---\\nbody\\n")</span>
-</span><span data-line="86"><span class="sd">    ({'name': 'x'}, 'body\\n')</span>
-</span><span data-line="87"><span class="sd">    """</span>
-</span><span data-line="88">    <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"---</span><span class="se">\n</span><span class="s2">"</span><span class="p">):</span>
-</span><span data-line="89">        <span class="k">return</span> <span class="p">{},</span> <span class="n">text</span>
-</span><span data-line="90">    <span class="n">end</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">---</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
-</span><span data-line="91">    <span class="k">if</span> <span class="n">end</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-</span><span data-line="92">        <span class="k">if</span> <span class="n">text</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">---"</span><span class="p">):</span>
-</span><span data-line="93">            <span class="n">end</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">---"</span><span class="p">)</span>
-</span><span data-line="94">            <span class="n">meta</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="n">end</span><span class="p">])</span> <span class="ow">or</span> <span class="p">{}</span>
-</span><span data-line="95">            <span class="k">return</span> <span class="n">meta</span><span class="p">,</span> <span class="s2">""</span>
-</span><span data-line="96">        <span class="k">return</span> <span class="p">{},</span> <span class="n">text</span>
-</span><span data-line="97">    <span class="n">meta</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="n">end</span><span class="p">])</span> <span class="ow">or</span> <span class="p">{}</span>
-</span><span data-line="98">    <span class="k">return</span> <span class="n">meta</span><span class="p">,</span> <span class="n">text</span><span class="p">[</span><span class="n">end</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">---</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="p">:]</span></div>
+</span><span data-line="83"><span class="k">def</span><span class="w"> </span><span class="nf">split_front_matter</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="84"><span class="w">    </span><span class="sd">"""``(front matter, body)`` of a Markdown text; ``({}, text)`` when it has none.</span>
+</span><span data-line="85">
+</span><span data-line="86"><span class="sd">    &gt;&gt;&gt; split_front_matter("---\\nname: x\\n---\\nbody\\n")</span>
+</span><span data-line="87"><span class="sd">    ({'name': 'x'}, 'body\\n')</span>
+</span><span data-line="88"><span class="sd">    """</span>
+</span><span data-line="89">    <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"---</span><span class="se">\n</span><span class="s2">"</span><span class="p">):</span>
+</span><span data-line="90">        <span class="k">return</span> <span class="p">{},</span> <span class="n">text</span>
+</span><span data-line="91">    <span class="n">end</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">---</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+</span><span data-line="92">    <span class="k">if</span> <span class="n">end</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="93">        <span class="k">if</span> <span class="n">text</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">---"</span><span class="p">):</span>
+</span><span data-line="94">            <span class="n">end</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">---"</span><span class="p">)</span>
+</span><span data-line="95">            <span class="n">meta</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="n">end</span><span class="p">])</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span data-line="96">            <span class="k">return</span> <span class="n">meta</span><span class="p">,</span> <span class="s2">""</span>
+</span><span data-line="97">        <span class="k">return</span> <span class="p">{},</span> <span class="n">text</span>
+</span><span data-line="98">    <span class="n">meta</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="n">end</span><span class="p">])</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span data-line="99">    <span class="k">return</span> <span class="n">meta</span><span class="p">,</span> <span class="n">text</span><span class="p">[</span><span class="n">end</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">---</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="p">:]</span></div>
 
-</span><span data-line="99">
 </span><span data-line="100">
+</span><span data-line="101">
 <div class="viewcode-block" id="join_front_matter">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.join_front_matter">[docs]</a>
-</span><span data-line="101"><span class="k">def</span><span class="w"> </span><span class="nf">join_front_matter</span><span class="p">(</span><span class="n">meta</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">body</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="102"><span class="w">    </span><span class="sd">"""Inverse of :func:`split_front_matter`."""</span>
-</span><span data-line="103">    <span class="k">return</span> <span class="sa">f</span><span class="s2">"---</span><span class="se">\n</span><span class="si">{</span><span class="n">dump_yaml</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span><span class="si">}</span><span class="s2">---</span><span class="se">\n</span><span class="si">{</span><span class="n">body</span><span class="si">}</span><span class="s2">"</span></div>
+</span><span data-line="102"><span class="k">def</span><span class="w"> </span><span class="nf">join_front_matter</span><span class="p">(</span><span class="n">meta</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">body</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="103"><span class="w">    </span><span class="sd">"""Inverse of :func:`split_front_matter`."""</span>
+</span><span data-line="104">    <span class="k">return</span> <span class="sa">f</span><span class="s2">"---</span><span class="se">\n</span><span class="si">{</span><span class="n">dump_yaml</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span><span class="si">}</span><span class="s2">---</span><span class="se">\n</span><span class="si">{</span><span class="n">body</span><span class="si">}</span><span class="s2">"</span></div>
 
-</span><span data-line="104">
 </span><span data-line="105">
+</span><span data-line="106">
 <div class="viewcode-block" id="sha256_text">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.sha256_text">[docs]</a>
-</span><span data-line="106"><span class="k">def</span><span class="w"> </span><span class="nf">sha256_text</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="107"><span class="w">    </span><span class="sd">"""Hex SHA-256 of a text."""</span>
-</span><span data-line="108">    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span></div>
+</span><span data-line="107"><span class="k">def</span><span class="w"> </span><span class="nf">sha256_text</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="108"><span class="w">    </span><span class="sd">"""Hex SHA-256 of a text."""</span>
+</span><span data-line="109">    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span></div>
 
-</span><span data-line="109">
 </span><span data-line="110">
+</span><span data-line="111">
 <div class="viewcode-block" id="utc_now">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.utc_now">[docs]</a>
-</span><span data-line="111"><span class="k">def</span><span class="w"> </span><span class="nf">utc_now</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="112"><span class="w">    </span><span class="sd">"""The current UTC time, to the second, ISO 8601 with a ``Z``."""</span>
-</span><span data-line="113">    <span class="k">return</span> <span class="n">_dt</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">_dt</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">T%H:%M:%SZ"</span><span class="p">)</span></div>
+</span><span data-line="112"><span class="k">def</span><span class="w"> </span><span class="nf">utc_now</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="113"><span class="w">    </span><span class="sd">"""The current UTC time, to the second, ISO 8601 with a ``Z``."""</span>
+</span><span data-line="114">    <span class="k">return</span> <span class="n">_dt</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">_dt</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">T%H:%M:%SZ"</span><span class="p">)</span></div>
 
-</span><span data-line="114">
 </span><span data-line="115">
+</span><span data-line="116">
 <div class="viewcode-block" id="append_jsonl">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.append_jsonl">[docs]</a>
-</span><span data-line="116"><span class="k">def</span><span class="w"> </span><span class="nf">append_jsonl</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-</span><span data-line="117"><span class="w">    </span><span class="sd">"""Append rows to a JSON Lines file (created if missing). Returns how many."""</span>
-</span><span data-line="118">    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span data-line="119">    <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="120">    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
-</span><span data-line="121">    <span class="k">with</span> <span class="n">path</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-</span><span data-line="122">        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
-</span><span data-line="123">            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="124">    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></div>
+</span><span data-line="117"><span class="k">def</span><span class="w"> </span><span class="nf">append_jsonl</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span data-line="118"><span class="w">    </span><span class="sd">"""Append rows to a JSON Lines file (created if missing). Returns how many."""</span>
+</span><span data-line="119">    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span data-line="120">    <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="121">    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+</span><span data-line="122">    <span class="k">with</span> <span class="n">path</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+</span><span data-line="123">        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+</span><span data-line="124">            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="125">    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></div>
 
-</span><span data-line="125">
 </span><span data-line="126">
+</span><span data-line="127">
 <div class="viewcode-block" id="read_jsonl">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.read_jsonl">[docs]</a>
-</span><span data-line="127"><span class="k">def</span><span class="w"> </span><span class="nf">read_jsonl</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
-</span><span data-line="128"><span class="w">    </span><span class="sd">"""``(line number, parsed row)`` for each non-blank line.</span>
-</span><span data-line="129">
-</span><span data-line="130"><span class="sd">    A line that is not JSON yields ``(n, ValueError)`` instead of raising, so a</span>
-</span><span data-line="131"><span class="sd">    checker can report every bad line at once.</span>
-</span><span data-line="132"><span class="sd">    """</span>
-</span><span data-line="133">    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="134">    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span>
-</span><span data-line="135">        <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">(),</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span>
-</span><span data-line="136">    <span class="p">):</span>
-</span><span data-line="137">        <span class="k">if</span> <span class="ow">not</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
-</span><span data-line="138">            <span class="k">continue</span>
-</span><span data-line="139">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="140">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)))</span>
-</span><span data-line="141">        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="142">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))))</span>
-</span><span data-line="143">    <span class="k">return</span> <span class="n">out</span></div>
+</span><span data-line="128"><span class="k">def</span><span class="w"> </span><span class="nf">read_jsonl</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+</span><span data-line="129"><span class="w">    </span><span class="sd">"""``(line number, parsed row)`` for each non-blank line.</span>
+</span><span data-line="130">
+</span><span data-line="131"><span class="sd">    A line that is not JSON yields ``(n, ValueError)`` instead of raising, so a</span>
+</span><span data-line="132"><span class="sd">    checker can report every bad line at once.</span>
+</span><span data-line="133"><span class="sd">    """</span>
+</span><span data-line="134">    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="135">    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span>
+</span><span data-line="136">        <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">(),</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span>
+</span><span data-line="137">    <span class="p">):</span>
+</span><span data-line="138">        <span class="k">if</span> <span class="ow">not</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+</span><span data-line="139">            <span class="k">continue</span>
+</span><span data-line="140">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="141">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)))</span>
+</span><span data-line="142">        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="143">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))))</span>
+</span><span data-line="144">    <span class="k">return</span> <span class="n">out</span></div>
 
-</span><span data-line="144">
 </span><span data-line="145">
+</span><span data-line="146">
+<div class="viewcode-block" id="rel_posix">
+<a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.rel_posix">[docs]</a>
+</span><span data-line="147"><span class="k">def</span><span class="w"> </span><span class="nf">rel_posix</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="148"><span class="w">    </span><span class="sd">"""``path`` relative to ``root`` in POSIX form, so reports read the same on every OS.</span>
+</span><span data-line="149">
+</span><span data-line="150"><span class="sd">    A path outside ``root`` is returned whole, still with forward slashes.</span>
+</span><span data-line="151">
+</span><span data-line="152"><span class="sd">    &gt;&gt;&gt; rel_posix("/p/notes/a.md", "/p")</span>
+</span><span data-line="153"><span class="sd">    'notes/a.md'</span>
+</span><span data-line="154"><span class="sd">    &gt;&gt;&gt; rel_posix("/elsewhere/b.md", "/p")</span>
+</span><span data-line="155"><span class="sd">    '/elsewhere/b.md'</span>
+</span><span data-line="156"><span class="sd">    """</span>
+</span><span data-line="157">    <span class="n">path</span><span class="p">,</span> <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+</span><span data-line="158">    <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="p">((</span><span class="n">path</span><span class="p">,</span> <span class="n">root</span><span class="p">),</span> <span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">resolve</span><span class="p">(),</span> <span class="n">root</span><span class="o">.</span><span class="n">resolve</span><span class="p">())):</span>
+</span><span data-line="159">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="160">            <span class="k">return</span> <span class="n">p</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span>
+</span><span data-line="161">        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+</span><span data-line="162">            <span class="k">continue</span>
+</span><span data-line="163">    <span class="k">return</span> <span class="n">path</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span></div>
+
+</span><span data-line="164">
+</span><span data-line="165">
 <div class="viewcode-block" id="subprocess_runner">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.subprocess_runner">[docs]</a>
-</span><span data-line="146"><span class="k">def</span><span class="w"> </span><span class="nf">subprocess_runner</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">cwd</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="147"><span class="w">    </span><span class="sd">"""The default runner: run ``argv``, capture text output, never raise on status."""</span>
-</span><span data-line="148">    <span class="k">return</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-</span><span data-line="149">        <span class="nb">list</span><span class="p">(</span><span class="n">argv</span><span class="p">),</span> <span class="n">cwd</span><span class="o">=</span><span class="n">cwd</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">False</span>
-</span><span data-line="150">    <span class="p">)</span></div>
+</span><span data-line="166"><span class="k">def</span><span class="w"> </span><span class="nf">subprocess_runner</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">cwd</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="167"><span class="w">    </span><span class="sd">"""The default runner: run ``argv``, capture text output, never raise on status."""</span>
+</span><span data-line="168">    <span class="k">return</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+</span><span data-line="169">        <span class="nb">list</span><span class="p">(</span><span class="n">argv</span><span class="p">),</span> <span class="n">cwd</span><span class="o">=</span><span class="n">cwd</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">False</span>
+</span><span data-line="170">    <span class="p">)</span></div>
 
-</span><span data-line="151">
-</span><span data-line="152">
+</span><span data-line="171">
+</span><span data-line="172">
 <div class="viewcode-block" id="package_version">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.package_version">[docs]</a>
-</span><span data-line="153"><span class="k">def</span><span class="w"> </span><span class="nf">package_version</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="154"><span class="w">    </span><span class="sd">"""The installed quiresmith version, or ``0+unknown`` from a bare checkout."""</span>
-</span><span data-line="155">    <span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">PackageNotFoundError</span><span class="p">,</span> <span class="n">version</span>
-</span><span data-line="156">
-</span><span data-line="157">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="158">        <span class="k">return</span> <span class="n">version</span><span class="p">(</span><span class="s2">"quiresmith"</span><span class="p">)</span>
-</span><span data-line="159">    <span class="k">except</span> <span class="n">PackageNotFoundError</span><span class="p">:</span>
-</span><span data-line="160">        <span class="k">return</span> <span class="s2">"0+unknown"</span></div>
+</span><span data-line="173"><span class="k">def</span><span class="w"> </span><span class="nf">package_version</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="174"><span class="w">    </span><span class="sd">"""The installed quiresmith version, or ``0+unknown`` from a bare checkout."""</span>
+</span><span data-line="175">    <span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">PackageNotFoundError</span><span class="p">,</span> <span class="n">version</span>
+</span><span data-line="176">
+</span><span data-line="177">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="178">        <span class="k">return</span> <span class="n">version</span><span class="p">(</span><span class="s2">"quiresmith"</span><span class="p">)</span>
+</span><span data-line="179">    <span class="k">except</span> <span class="n">PackageNotFoundError</span><span class="p">:</span>
+</span><span data-line="180">        <span class="k">return</span> <span class="s2">"0+unknown"</span></div>
 
-</span><span data-line="161">
-</span><span data-line="162">
+</span><span data-line="181">
+</span><span data-line="182">
 <div class="viewcode-block" id="finding">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.finding">[docs]</a>
-</span><span data-line="163"><span class="k">def</span><span class="w"> </span><span class="nf">finding</span><span class="p">(</span><span class="n">level</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">rule</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">where</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="164"><span class="w">    </span><span class="sd">"""One check result: ``level`` is ``error``, ``warning`` or ``note``.</span>
-</span><span data-line="165">
-</span><span data-line="166"><span class="sd">    &gt;&gt;&gt; finding("error", "id-duplicate", "two notes share id n1", file="notes/a.md")</span>
-</span><span data-line="167"><span class="sd">    {'level': 'error', 'rule': 'id-duplicate', 'message': 'two notes share id n1', 'file': 'notes/a.md'}</span>
-</span><span data-line="168"><span class="sd">    """</span>
-</span><span data-line="169">    <span class="k">return</span> <span class="p">{</span><span class="s2">"level"</span><span class="p">:</span> <span class="n">level</span><span class="p">,</span> <span class="s2">"rule"</span><span class="p">:</span> <span class="n">rule</span><span class="p">,</span> <span class="s2">"message"</span><span class="p">:</span> <span class="n">message</span><span class="p">,</span> <span class="o">**</span><span class="n">where</span><span class="p">}</span></div>
+</span><span data-line="183"><span class="k">def</span><span class="w"> </span><span class="nf">finding</span><span class="p">(</span><span class="n">level</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">rule</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">where</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="184"><span class="w">    </span><span class="sd">"""One check result: ``level`` is ``error``, ``warning`` or ``note``.</span>
+</span><span data-line="185">
+</span><span data-line="186"><span class="sd">    &gt;&gt;&gt; finding("error", "id-duplicate", "two notes share id n1", file="notes/a.md")</span>
+</span><span data-line="187"><span class="sd">    {'level': 'error', 'rule': 'id-duplicate', 'message': 'two notes share id n1', 'file': 'notes/a.md'}</span>
+</span><span data-line="188"><span class="sd">    """</span>
+</span><span data-line="189">    <span class="k">return</span> <span class="p">{</span><span class="s2">"level"</span><span class="p">:</span> <span class="n">level</span><span class="p">,</span> <span class="s2">"rule"</span><span class="p">:</span> <span class="n">rule</span><span class="p">,</span> <span class="s2">"message"</span><span class="p">:</span> <span class="n">message</span><span class="p">,</span> <span class="o">**</span><span class="n">where</span><span class="p">}</span></div>
 
-</span><span data-line="170">
-</span><span data-line="171">
+</span><span data-line="190">
+</span><span data-line="191">
 <div class="viewcode-block" id="report">
 <a class="viewcode-back" href="../../_autosummary/quiresmith.util.html#quiresmith.report">[docs]</a>
-</span><span data-line="172"><span class="k">def</span><span class="w"> </span><span class="nf">report</span><span class="p">(</span><span class="n">findings</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="o">**</span><span class="n">extra</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="173"><span class="w">    </span><span class="sd">"""A check report: ``ok`` is false when any finding is an error."""</span>
-</span><span data-line="174">    <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="175">        <span class="s2">"ok"</span><span class="p">:</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"level"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"error"</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">findings</span><span class="p">),</span>
-</span><span data-line="176">        <span class="s2">"errors"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"level"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"error"</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">findings</span><span class="p">),</span>
-</span><span data-line="177">        <span class="s2">"warnings"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"level"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"warning"</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">findings</span><span class="p">),</span>
-</span><span data-line="178">        <span class="o">**</span><span class="n">extra</span><span class="p">,</span>
-</span><span data-line="179">        <span class="s2">"findings"</span><span class="p">:</span> <span class="n">findings</span><span class="p">,</span>
-</span><span data-line="180">    <span class="p">}</span></div>
+</span><span data-line="192"><span class="k">def</span><span class="w"> </span><span class="nf">report</span><span class="p">(</span><span class="n">findings</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="o">**</span><span class="n">extra</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="193"><span class="w">    </span><span class="sd">"""A check report: ``ok`` is false when any finding is an error."""</span>
+</span><span data-line="194">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="195">        <span class="s2">"ok"</span><span class="p">:</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"level"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"error"</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">findings</span><span class="p">),</span>
+</span><span data-line="196">        <span class="s2">"errors"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"level"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"error"</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">findings</span><span class="p">),</span>
+</span><span data-line="197">        <span class="s2">"warnings"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"level"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"warning"</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">findings</span><span class="p">),</span>
+</span><span data-line="198">        <span class="o">**</span><span class="n">extra</span><span class="p">,</span>
+</span><span data-line="199">        <span class="s2">"findings"</span><span class="p">:</span> <span class="n">findings</span><span class="p">,</span>
+</span><span data-line="200">    <span class="p">}</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -371,7 +394,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../_static/documentation_options.js?v=e3a6060d"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

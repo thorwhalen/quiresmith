@@ -1,4 +1,4 @@
-> built 2026-12-09 10:10 UTC from 94bdb08 (main) · quiresmith 0.0.1. Details: build_info.json
+> built 2026-12-09 10:13 UTC from c87cd5a (main) · quiresmith 0.0.2. Details: build_info.json
 
 # index.html.md
 
@@ -1043,6 +1043,7 @@ test or a caller can swap it without patching `subprocess`.
 | [`sha256_text`](_autosummary/quiresmith.util.html.md#quiresmith.util.sha256_text)(text)                        | Hex SHA-256 of a text.                                                            |
 | [`append_jsonl`](_autosummary/quiresmith.util.html.md#quiresmith.util.append_jsonl)(path, rows)                 | Append rows to a JSON Lines file (created if missing).                            |
 | [`read_jsonl`](_autosummary/quiresmith.util.html.md#quiresmith.util.read_jsonl)(path)                         | `(line number, parsed row)` for each non-blank line.                              |
+| [`rel_posix`](_autosummary/quiresmith.util.html.md#quiresmith.util.rel_posix)(path, root)                    | `path` relative to `root` in POSIX form, so reports read the same on every OS.    |
 | [`subprocess_runner`](_autosummary/quiresmith.util.html.md#quiresmith.util.subprocess_runner)(argv, \*[, cwd])       | The default runner: run `argv`, capture text output, never raise on status.       |
 | [`utc_now`](_autosummary/quiresmith.util.html.md#quiresmith.util.utc_now)()                                | The current UTC time, to the second, ISO 8601 with a `Z`.                         |
 | [`package_version`](_autosummary/quiresmith.util.html.md#quiresmith.util.package_version)()                        | The installed quiresmith version, or `0+unknown` from a bare checkout.            |
@@ -1150,6 +1151,22 @@ Parse a YAML file; `default` when it does not exist or is empty.
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
+### quiresmith.util.rel_posix(path, root)
+
+`path` relative to `root` in POSIX form, so reports read the same on every OS.
+
+A path outside `root` is returned whole, still with forward slashes.
+
+```pycon
+>>> rel_posix("/p/notes/a.md", "/p")
+'notes/a.md'
+>>> rel_posix("/elsewhere/b.md", "/p")
+'/elsewhere/b.md'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 ### quiresmith.util.report(findings, \*\*extra)
 
 A check report: `ok` is false when any finding is an error.
@@ -1197,18 +1214,18 @@ The current UTC time, to the second, ISO 8601 with a `Z`.
 
 # About this build
 
-This documentation was built on **2026-12-09 10:10 UTC** from commit <a href="https://github.com/thorwhalen/quiresmith/commit/94bdb0812e0df056357f3b780ec6f3f806c072a4"><code>94bdb08</code></a> on branch <code>main</code>, for **quiresmith 0.0.1** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-09 10:13 UTC** from commit <a href="https://github.com/thorwhalen/quiresmith/commit/c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa"><code>c87cd5a</code></a> on branch <code>main</code>, for **quiresmith 0.0.2** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.1) is behind the latest release on PyPI (0.0.2): `pip install quiresmith` gives newer code than these docs describe.
+- The documented version (0.0.2) is behind the latest release on PyPI (0.0.3): `pip install quiresmith` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/quiresmith/commit/94bdb0812e0df056357f3b780ec6f3f806c072a4"><code>94bdb0812e0df056357f3b780ec6f3f806c072a4</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/quiresmith/commit/c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa"><code>c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -1219,9 +1236,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/quiresmith</code>                                                          |
-| Run          | <a href="https://github.com/thorwhalen/quiresmith/actions/runs/48278061322">48278061322</a> |
+| Run          | <a href="https://github.com/thorwhalen/quiresmith/actions/runs/48278660739">48278660739</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>94bdb0812e0df056357f3b780ec6f3f806c072a4</code> (in the history of the built commit)  |
+| Event commit | <code>c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -1246,13 +1263,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/quiresmith/0.0.2/">0.0.2</a>, newer than the documented version (0.0.1).
+Latest release: <a href="https://pypi.org/project/quiresmith/0.0.3/">0.0.3</a>, newer than the documented version (0.0.2).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/quiresmith && cd quiresmith
-git checkout 94bdb0812e0df056357f3b780ec6f3f806c072a4
+git checkout c87cd5aacaff08a9ad63bd475fdf4ca49dc232aa
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

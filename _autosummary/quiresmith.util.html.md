@@ -24,6 +24,7 @@ test or a caller can swap it without patching `subprocess`.
 | [`sha256_text`](#quiresmith.util.sha256_text)(text)                        | Hex SHA-256 of a text.                                                            |
 | [`append_jsonl`](#quiresmith.util.append_jsonl)(path, rows)                 | Append rows to a JSON Lines file (created if missing).                            |
 | [`read_jsonl`](#quiresmith.util.read_jsonl)(path)                         | `(line number, parsed row)` for each non-blank line.                              |
+| [`rel_posix`](#quiresmith.util.rel_posix)(path, root)                    | `path` relative to `root` in POSIX form, so reports read the same on every OS.    |
 | [`subprocess_runner`](#quiresmith.util.subprocess_runner)(argv, \*[, cwd])       | The default runner: run `argv`, capture text output, never raise on status.       |
 | [`utc_now`](#quiresmith.util.utc_now)()                                | The current UTC time, to the second, ISO 8601 with a `Z`.                         |
 | [`package_version`](#quiresmith.util.package_version)()                        | The installed quiresmith version, or `0+unknown` from a bare checkout.            |
@@ -130,6 +131,22 @@ Parse a YAML file; `default` when it does not exist or is empty.
 
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
+
+### quiresmith.util.rel_posix(path, root)
+
+`path` relative to `root` in POSIX form, so reports read the same on every OS.
+
+A path outside `root` is returned whole, still with forward slashes.
+
+```pycon
+>>> rel_posix("/p/notes/a.md", "/p")
+'notes/a.md'
+>>> rel_posix("/elsewhere/b.md", "/p")
+'/elsewhere/b.md'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### quiresmith.util.report(findings, \*\*extra)
 
