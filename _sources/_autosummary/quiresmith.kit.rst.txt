@@ -1,0 +1,22 @@
+quiresmith.kit
+==============
+
+.. automodule:: quiresmith.kit
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DEFAULT_RENDER
+      EDITION_OUTPUTS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      default_editions_text
+      build_outputs
+      lint_findings
+      as_finding
+   

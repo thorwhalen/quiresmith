@@ -1,0 +1,25 @@
+quiresmith.tools
+================
+
+.. automodule:: quiresmith.tools
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      COMMANDS
+      HIDDEN
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      map_
+      team_render
+      team_upgrade
+      team_check
+      team_add
+      team_retire
+      claims_check
+   

@@ -1,0 +1,37 @@
+quiresmith.util
+===============
+
+.. automodule:: quiresmith.util
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DATA
+      Runner
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      data_path
+      read_yaml
+      dump_yaml
+      split_front_matter
+      join_front_matter
+      sha256_text
+      append_jsonl
+      read_jsonl
+      subprocess_runner
+      utc_now
+      package_version
+      finding
+      report
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      QuiresmithError
+   

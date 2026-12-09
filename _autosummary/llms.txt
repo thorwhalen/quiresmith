@@ -1,0 +1,21 @@
+# quiresmith
+
+> Agent primitives that set up and run research-to-publication projects in a GitHub repository.
+
+
+## Pages in this subsection
+
+- [quiresmith](quiresmith.html.md): quiresmith: agent primitives that set up and run research-to-publication projects in a GitHub reposi...
+- [quiresmith.claims](quiresmith.claims.html.md): &#96;quiresmith claims check&#96;: the claim ledger’s data rules and its change rule (ADR 0004).
+- [quiresmith.install](quiresmith.install.html.md): &#96;quiresmith install-skills&#96;: put the bootstrap skill where Claude Code finds it before any project e...
+- [quiresmith.kit](quiresmith.kit.html.md): The one place quiresmith talks to the book kit, &#96;bindmark&#96;.
+- [quiresmith.repomap](quiresmith.repomap.html.md): &#96;quiresmith map&#96;: &#96;map.yaml&#96; is the single source; &#96;AGENTS.md&#96; shows it.
+- [quiresmith.scaffold](quiresmith.scaffold.html.md): &#96;quiresmith init&#96; and &#96;quiresmith sync&#96;: lay out a project, then keep its tool-owned files current.
+- [quiresmith.settings](quiresmith.settings.html.md): One loader for a project’s settings: the package’s defaults with the project’s overrides laid over t...
+- [quiresmith.team](quiresmith.team.html.md): &#96;quiresmith team&#96;: render role agents and project skills from a base plus an overlay.
+- [quiresmith.tools](quiresmith.tools.html.md): The verbs quiresmith offers, as plain functions: the single list every surface is made from.
+- [quiresmith.util](quiresmith.util.html.md): Shared helpers: package data, YAML and front matter, file writes, and the runner seam.
+
+## Optional
+
+- [Top-level llms.txt](../llms.txt): Complete documentation index.

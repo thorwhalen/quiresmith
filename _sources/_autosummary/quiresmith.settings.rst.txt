@@ -1,0 +1,22 @@
+quiresmith.settings
+===================
+
+.. automodule:: quiresmith.settings
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      CONFIG_FILE
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      project_config
+      load_settings
+      label_set
+      routes
+      merge
+   

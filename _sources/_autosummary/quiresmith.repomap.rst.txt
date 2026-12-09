@@ -1,0 +1,16 @@
+quiresmith.repomap
+==================
+
+.. automodule:: quiresmith.repomap
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      load_map
+      render_tables
+      write_map
+      check_map
+      validate_map
+   

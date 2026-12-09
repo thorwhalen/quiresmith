@@ -1,0 +1,20 @@
+quiresmith.claims
+=================
+
+.. automodule:: quiresmith.claims
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      CHECKED
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      check
+      check_rows
+      check_commit
+   

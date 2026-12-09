@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="indigo" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>quiresmith.util - quiresmith</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="For AI agents" href="../ai-agents.html" /><link rel="prev" title="quiresmith.tools" href="quiresmith.tools.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d88b86f9" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="quiresmith.util"/>
+    <meta name="twitter:card" content="summary"/>
+  
+<link rel="alternate" type="text/markdown" href="quiresmith.util.html.md">
+<link rel="describedby" href="../llms.txt" type="text/markdown">
+</head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      
+      
+      <strong>quiresmith</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/thorwhalen/quiresmith" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="quiresmith.html">quiresmith</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="quiresmith.claims.html">quiresmith.claims</a></li>
+<li class="toctree-l3"><a class="reference internal" href="quiresmith.install.html">quiresmith.install</a></li>
+<li class="toctree-l3"><a class="reference internal" href="quiresmith.kit.html">quiresmith.kit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="quiresmith.repomap.html">quiresmith.repomap</a></li>
+<li class="toctree-l3"><a class="reference internal" href="quiresmith.scaffold.html">quiresmith.scaffold</a></li>
+<li class="toctree-l3"><a class="reference internal" href="quiresmith.settings.html">quiresmith.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="quiresmith.team.html">quiresmith.team</a></li>
+<li class="toctree-l3"><a class="reference internal" href="quiresmith.tools.html">quiresmith.tools</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">quiresmith.util</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../ai-agents.html">For AI agents</a></li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#quiresmith.util.DATA"><code class="docutils literal notranslate"><span class="pre">DATA</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.QuiresmithError"><code class="docutils literal notranslate"><span class="pre">QuiresmithError</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.Runner"><code class="docutils literal notranslate"><span class="pre">Runner</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.append_jsonl"><code class="docutils literal notranslate"><span class="pre">append_jsonl()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.data_path"><code class="docutils literal notranslate"><span class="pre">data_path()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.dump_yaml"><code class="docutils literal notranslate"><span class="pre">dump_yaml()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.finding"><code class="docutils literal notranslate"><span class="pre">finding()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.join_front_matter"><code class="docutils literal notranslate"><span class="pre">join_front_matter()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.package_version"><code class="docutils literal notranslate"><span class="pre">package_version()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.read_jsonl"><code class="docutils literal notranslate"><span class="pre">read_jsonl()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.read_yaml"><code class="docutils literal notranslate"><span class="pre">read_yaml()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.sha256_text"><code class="docutils literal notranslate"><span class="pre">sha256_text()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.split_front_matter"><code class="docutils literal notranslate"><span class="pre">split_front_matter()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.subprocess_runner"><code class="docutils literal notranslate"><span class="pre">subprocess_runner()</span></code></a></li>
+<li><a class="reference internal" href="#quiresmith.util.utc_now"><code class="docutils literal notranslate"><span class="pre">utc_now()</span></code></a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">quiresmith</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../api.html"><span itemprop="name">API reference</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="quiresmith.html"><span itemprop="name">quiresmith</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">quiresmith.util</strong>
+        <meta itemprop="position" content="4" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue dark-code" role="main">
+          <section id="module-quiresmith.util">
+<span id="quiresmith-util"></span><h1>quiresmith.util<a class="headerlink" href="#module-quiresmith.util" title="Link to this heading">#</a></h1>
+<p>Shared helpers: package data, YAML and front matter, file writes, and the runner seam.</p>
+<p>Everything here is used by more than one module. The <code class="docutils literal notranslate"><span class="pre">runner</span></code> is the one way the
+package reaches external programs (<code class="docutils literal notranslate"><span class="pre">gh</span></code>, <code class="docutils literal notranslate"><span class="pre">git</span></code>): a callable taking an argument
+list and returning an object with <code class="docutils literal notranslate"><span class="pre">returncode</span></code>, <code class="docutils literal notranslate"><span class="pre">stdout</span></code> and <code class="docutils literal notranslate"><span class="pre">stderr</span></code>, so a
+test or a caller can swap it without patching <code class="docutils literal notranslate"><span class="pre">subprocess</span></code>.</p>
+<p class="rubric">Module Attributes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.DATA" title="quiresmith.util.DATA"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DATA</span></code></a></p></td>
+<td><p>labels, routes, roles, skills, templates.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.Runner" title="quiresmith.util.Runner"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Runner</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">runner(argv)</span> <span class="pre">-&gt;</span> <span class="pre">CompletedProcess</span></code>-like.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.data_path" title="quiresmith.util.data_path"><code class="xref py py-obj docutils literal notranslate"><span class="pre">data_path</span></code></a>(*parts)</p></td>
+<td><p>Path of a file or folder in the package data.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.read_yaml" title="quiresmith.util.read_yaml"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_yaml</span></code></a>(path[, default])</p></td>
+<td><p>Parse a YAML file; <code class="docutils literal notranslate"><span class="pre">default</span></code> when it does not exist or is empty.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.dump_yaml" title="quiresmith.util.dump_yaml"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dump_yaml</span></code></a>(value)</p></td>
+<td><p>YAML text that keeps key order and reads like a person wrote it.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.split_front_matter" title="quiresmith.util.split_front_matter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split_front_matter</span></code></a>(text)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(front</span> <span class="pre">matter,</span> <span class="pre">body)</span></code> of a Markdown text; <code class="docutils literal notranslate"><span class="pre">({},</span> <span class="pre">text)</span></code> when it has none.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.join_front_matter" title="quiresmith.util.join_front_matter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">join_front_matter</span></code></a>(meta, body)</p></td>
+<td><p>Inverse of <a class="reference internal" href="#quiresmith.util.split_front_matter" title="quiresmith.util.split_front_matter"><code class="xref py py-func docutils literal notranslate"><span class="pre">split_front_matter()</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.sha256_text" title="quiresmith.util.sha256_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha256_text</span></code></a>(text)</p></td>
+<td><p>Hex SHA-256 of a text.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.append_jsonl" title="quiresmith.util.append_jsonl"><code class="xref py py-obj docutils literal notranslate"><span class="pre">append_jsonl</span></code></a>(path, rows)</p></td>
+<td><p>Append rows to a JSON Lines file (created if missing).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.read_jsonl" title="quiresmith.util.read_jsonl"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_jsonl</span></code></a>(path)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(line</span> <span class="pre">number,</span> <span class="pre">parsed</span> <span class="pre">row)</span></code> for each non-blank line.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.subprocess_runner" title="quiresmith.util.subprocess_runner"><code class="xref py py-obj docutils literal notranslate"><span class="pre">subprocess_runner</span></code></a>(argv, *[, cwd])</p></td>
+<td><p>The default runner: run <code class="docutils literal notranslate"><span class="pre">argv</span></code>, capture text output, never raise on status.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.utc_now" title="quiresmith.util.utc_now"><code class="xref py py-obj docutils literal notranslate"><span class="pre">utc_now</span></code></a>()</p></td>
+<td><p>The current UTC time, to the second, ISO 8601 with a <code class="docutils literal notranslate"><span class="pre">Z</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.package_version" title="quiresmith.util.package_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">package_version</span></code></a>()</p></td>
+<td><p>The installed quiresmith version, or <code class="docutils literal notranslate"><span class="pre">0+unknown</span></code> from a bare checkout.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#quiresmith.util.finding" title="quiresmith.util.finding"><code class="xref py py-obj docutils literal notranslate"><span class="pre">finding</span></code></a>(level, rule, message, **where)</p></td>
+<td><p>One check result: <code class="docutils literal notranslate"><span class="pre">level</span></code> is <code class="docutils literal notranslate"><span class="pre">error</span></code>, <code class="docutils literal notranslate"><span class="pre">warning</span></code> or <code class="docutils literal notranslate"><span class="pre">note</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.report" title="quiresmith.util.report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">report</span></code></a>(findings, **extra)</p></td>
+<td><p>A check report: <code class="docutils literal notranslate"><span class="pre">ok</span></code> is false when any finding is an error.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Exceptions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#quiresmith.util.QuiresmithError" title="quiresmith.util.QuiresmithError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">QuiresmithError</span></code></a></p></td>
+<td><p>An expected failure: what was asked cannot be done.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="quiresmith.util.DATA">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">DATA</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">PosixPath('/home/runner/work/quiresmith/quiresmith/quiresmith/data')</span></span><a class="headerlink" href="#quiresmith.util.DATA" title="Link to this definition">#</a></dt>
+<dd><p>labels, routes, roles, skills, templates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The package’s data folder</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="quiresmith.util.QuiresmithError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">QuiresmithError</span></span><a class="reference internal" href="../_modules/quiresmith/util.html#QuiresmithError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.QuiresmithError" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#Exception" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></a></p>
+<p>An expected failure: what was asked cannot be done. Shown as one line.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="quiresmith.util.Runner">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">Runner</span></span><a class="headerlink" href="#quiresmith.util.Runner" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">runner(argv)</span> <span class="pre">-&gt;</span> <span class="pre">CompletedProcess</span></code>-like.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>How external programs are run</p>
+</dd>
+</dl>
+<p>alias of <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a>[[<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Any</span></code></a>]</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.append_jsonl">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">append_jsonl</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#append_jsonl"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.append_jsonl" title="Link to this definition">#</a></dt>
+<dd><p>Append rows to a JSON Lines file (created if missing). Returns how many.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.data_path">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">data_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">parts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#data_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.data_path" title="Link to this definition">#</a></dt>
+<dd><p>Path of a file or folder in the package data.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">data_path</span><span class="p">(</span><span class="s2">"labels.yaml"</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
+</span><span data-line="2"><span class="go">'labels.yaml'</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.dump_yaml">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">dump_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#dump_yaml"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.dump_yaml" title="Link to this definition">#</a></dt>
+<dd><p>YAML text that keeps key order and reads like a person wrote it.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">dump_yaml</span><span class="p">({</span><span class="s2">"b"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]})</span>
+</span><span data-line="2"><span class="go">'b: 1\na:\n- 1\n- 2\n'</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.finding">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">finding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rule</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">where</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#finding"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.finding" title="Link to this definition">#</a></dt>
+<dd><p>One check result: <code class="docutils literal notranslate"><span class="pre">level</span></code> is <code class="docutils literal notranslate"><span class="pre">error</span></code>, <code class="docutils literal notranslate"><span class="pre">warning</span></code> or <code class="docutils literal notranslate"><span class="pre">note</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">finding</span><span class="p">(</span><span class="s2">"error"</span><span class="p">,</span> <span class="s2">"id-duplicate"</span><span class="p">,</span> <span class="s2">"two notes share id n1"</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="s2">"notes/a.md"</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">{'level': 'error', 'rule': 'id-duplicate', 'message': 'two notes share id n1', 'file': 'notes/a.md'}</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.join_front_matter">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">join_front_matter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">meta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">body</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#join_front_matter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.join_front_matter" title="Link to this definition">#</a></dt>
+<dd><p>Inverse of <a class="reference internal" href="#quiresmith.util.split_front_matter" title="quiresmith.util.split_front_matter"><code class="xref py py-func docutils literal notranslate"><span class="pre">split_front_matter()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.package_version">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">package_version</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#package_version"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.package_version" title="Link to this definition">#</a></dt>
+<dd><p>The installed quiresmith version, or <code class="docutils literal notranslate"><span class="pre">0+unknown</span></code> from a bare checkout.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.read_jsonl">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">read_jsonl</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#read_jsonl"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.read_jsonl" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(line</span> <span class="pre">number,</span> <span class="pre">parsed</span> <span class="pre">row)</span></code> for each non-blank line.</p>
+<p>A line that is not JSON yields <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">ValueError)</span></code> instead of raising, so a
+checker can report every bad line at once.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.read_yaml">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">read_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#read_yaml"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.read_yaml" title="Link to this definition">#</a></dt>
+<dd><p>Parse a YAML file; <code class="docutils literal notranslate"><span class="pre">default</span></code> when it does not exist or is empty.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.report">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">findings</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extra</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#report"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.report" title="Link to this definition">#</a></dt>
+<dd><p>A check report: <code class="docutils literal notranslate"><span class="pre">ok</span></code> is false when any finding is an error.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.sha256_text">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">sha256_text</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#sha256_text"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.sha256_text" title="Link to this definition">#</a></dt>
+<dd><p>Hex SHA-256 of a text.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.split_front_matter">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">split_front_matter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#split_front_matter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.split_front_matter" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(front</span> <span class="pre">matter,</span> <span class="pre">body)</span></code> of a Markdown text; <code class="docutils literal notranslate"><span class="pre">({},</span> <span class="pre">text)</span></code> when it has none.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">split_front_matter</span><span class="p">(</span><span class="s2">"---</span><span class="se">\n</span><span class="s2">name: x</span><span class="se">\n</span><span class="s2">---</span><span class="se">\n</span><span class="s2">body</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">({'name': 'x'}, 'body\n')</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.subprocess_runner">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">subprocess_runner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">argv</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cwd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#subprocess_runner"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.subprocess_runner" title="Link to this definition">#</a></dt>
+<dd><p>The default runner: run <code class="docutils literal notranslate"><span class="pre">argv</span></code>, capture text output, never raise on status.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="quiresmith.util.utc_now">
+<span class="sig-prename descclassname"><span class="pre">quiresmith.util.</span></span><span class="sig-name descname"><span class="pre">utc_now</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/util.html#utc_now"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.util.utc_now" title="Link to this definition">#</a></dt>
+<dd><p>The current UTC time, to the second, ISO 8601 with a <code class="docutils literal notranslate"><span class="pre">Z</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="quiresmith.tools.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">quiresmith.tools</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="../ai-agents.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">For AI agents</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright">
+  <p>
+    Made with
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/thorwhalen/quiresmith" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fd10adb8"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>

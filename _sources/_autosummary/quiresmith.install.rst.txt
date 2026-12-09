@@ -1,0 +1,19 @@
+quiresmith.install
+==================
+
+.. automodule:: quiresmith.install
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      STAMP_KEY
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      install_skills
+      user_skills
+   

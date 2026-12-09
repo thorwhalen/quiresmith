@@ -1,0 +1,14 @@
+quiresmith.scaffold
+===================
+
+.. automodule:: quiresmith.scaffold
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      init
+      sync
+      slugify
+   

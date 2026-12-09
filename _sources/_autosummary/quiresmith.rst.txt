@@ -1,0 +1,54 @@
+﻿quiresmith
+==========
+
+.. automodule:: quiresmith
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      base_roles
+      build
+      check
+      check_claims
+      check_commit
+      check_map
+      file_status
+      init
+      install_skills
+      label_commands
+      label_set
+      labels
+      load_settings
+      lint
+      render_role
+      sync
+      team_add
+      team_check
+      team_render
+      team_retire
+      team_upgrade
+      write_map
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      QuiresmithError
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   claims
+   install
+   kit
+   repomap
+   scaffold
+   settings
+   team
+   tools
+   util

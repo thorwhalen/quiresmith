@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="indigo" data-content_root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>quiresmith</title><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="API reference" href="api.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d88b86f9" />
+    <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="quiresmith"/>
+    <meta name="twitter:card" content="summary"/>
+  
+<link rel="alternate" type="text/markdown" href="index.html.md">
+<link rel="describedby" href="llms.txt" type="text/markdown">
+</head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="#">
+      
+      
+      <strong>quiresmith</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/thorwhalen/quiresmith" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="_autosummary/quiresmith.html">quiresmith</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/quiresmith.claims.html">quiresmith.claims</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/quiresmith.install.html">quiresmith.install</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/quiresmith.kit.html">quiresmith.kit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/quiresmith.repomap.html">quiresmith.repomap</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/quiresmith.scaffold.html">quiresmith.scaffold</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/quiresmith.settings.html">quiresmith.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/quiresmith.team.html">quiresmith.team</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/quiresmith.tools.html">quiresmith.tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/quiresmith.util.html">quiresmith.util</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="ai-agents.html">For AI agents</a></li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#what-is-in-a-project">What is in a project</a></li>
+<li><a class="reference internal" href="#commands">Commands</a></li>
+<li><a class="reference internal" href="#specializing-the-agents">Specializing the agents</a></li>
+<li><a class="reference internal" href="#the-verifier">The verifier</a></li>
+<li><a class="reference internal" href="#requirements">Requirements</a></li>
+<li><a class="reference internal" href="#design">Design</a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="#"><span itemprop="name">quiresmith</span></a>
+        <meta itemprop="position" content="1" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue dark-code" role="main">
+          <!-- generated by epythet -->
+<section id="quiresmith">
+<h1>quiresmith<a class="headerlink" href="#quiresmith" title="Link to this heading">#</a></h1>
+<p>Set up and run a research-to-publication project (a book, a long report, a series of articles) as a GitHub repository worked by AI agents.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pip<span class="w"> </span>install<span class="w"> </span>quiresmith
+</span><span data-line="2">quiresmith<span class="w"> </span>install-skills<span class="w">                 </span><span class="c1"># the bootstrap skill, at user level</span>
+</span><span data-line="3">quiresmith<span class="w"> </span>init<span class="w"> </span>tidal-pools<span class="w"> </span>--title<span class="w"> </span><span class="s2">"A Field Guide to Tidal Pools"</span>
+</span><span data-line="4">quiresmith<span class="w"> </span>labels<span class="w"> </span>tidal-pools<span class="w"> </span>--dry-run<span class="w">   </span><span class="c1"># then without --dry-run</span>
+</span></pre></div>
+</div>
+<p>You get a repository laid out for the work (<code class="docutils literal notranslate"><span class="pre">chapters/</span> <span class="pre">notes/</span> <span class="pre">sources/</span> <span class="pre">claims/</span> <span class="pre">figures/</span> <span class="pre">research/</span> <span class="pre">team/</span></code>), a label per kind of work, an <code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code> map agents can trust, and a team of role agents and skills rendered into the project’s own <code class="docutils literal notranslate"><span class="pre">.claude/</span></code> folder, so every collaborator and every session that opens the repository has them.</p>
+<p>Or just tell Claude Code “I want to write a book about tide pools”: the <code class="docutils literal notranslate"><span class="pre">quiresmith-setup</span></code> skill runs the commands above.</p>
+<section id="what-is-in-a-project">
+<h2>What is in a project<a class="headerlink" href="#what-is-in-a-project" title="Link to this heading">#</a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Piece</p></th>
+<th class="head"><p>What it is</p></th>
+<th class="head"><p>Who writes it</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">map.yaml</span></code></p></td>
+<td><p>What each folder holds, which kinds of issue touch it, which roles write there</p></td>
+<td><p>The project</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code></p></td>
+<td><p>The entry point for agents; its map tables are generated from <code class="docutils literal notranslate"><span class="pre">map.yaml</span></code></p></td>
+<td><p>The project, except between the markers</p></td>
+</tr>
+<tr class="row-even"><td><p>Labels</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">idea</span> <span class="pre">research</span> <span class="pre">verify</span> <span class="pre">structure</span> <span class="pre">draft</span> <span class="pre">figure</span> <span class="pre">publish</span> <span class="pre">tooling</span> <span class="pre">needs-human</span> <span class="pre">blocked</span></code>: the kind of work. Progress is the native issue status</p></td>
+<td><p>Data, applied with <code class="docutils literal notranslate"><span class="pre">gh</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.claude/agents/</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">researcher</span></code>, <code class="docutils literal notranslate"><span class="pre">editor</span></code>, <code class="docutils literal notranslate"><span class="pre">verifier</span></code>, <code class="docutils literal notranslate"><span class="pre">figure-maker</span></code>, rendered from a base plus the project’s overlay</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">team</span> <span class="pre">render</span></code> only</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">.claude/skills/quiresmith-*</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">capture</span></code>, <code class="docutils literal notranslate"><span class="pre">work</span></code>, <code class="docutils literal notranslate"><span class="pre">publish</span></code>, <code class="docutils literal notranslate"><span class="pre">team</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">team</span> <span class="pre">render</span></code> only</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">team/overlays/&lt;role&gt;.yaml</span></code></p></td>
+<td><p>The project’s itemized changes to a role, each with a reason and an origin</p></td>
+<td><p>The project, one item at a time</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">team/ledger.jsonl</span></code></p></td>
+<td><p>Append-only record of every change to the team</p></td>
+<td><p>quiresmith</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">claims/&lt;file&gt;.jsonl</span></code></p></td>
+<td><p>One row per factual claim, with quote selectors into the text and its sources</p></td>
+<td><p>Writers add <code class="docutils literal notranslate"><span class="pre">unchecked</span></code> rows; only the verifier checks them</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">editions.yaml</span></code></p></td>
+<td><p>What the human and agent editions do with <code class="docutils literal notranslate"><span class="pre">detail</span></code>, <code class="docutils literal notranslate"><span class="pre">agent-only</span></code>, <code class="docutils literal notranslate"><span class="pre">human-only</span></code> blocks</p></td>
+<td><p>The project</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="commands">
+<h2>Commands<a class="headerlink" href="#commands" title="Link to this heading">#</a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>Does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">check</span></code></p></td>
+<td><p>Is this machine ready? Each missing piece comes with its install command</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">init</span> <span class="pre">[PATH]</span></code></p></td>
+<td><p>Lay out a new project, or adopt an existing folder: never moves or overwrites a file. <code class="docutils literal notranslate"><span class="pre">--create-repo</span></code> also runs <code class="docutils literal notranslate"><span class="pre">gh</span> <span class="pre">repo</span> <span class="pre">create</span> <span class="pre">--private</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">sync</span> <span class="pre">[PATH]</span></code></p></td>
+<td><p>Regenerate every tool-owned file (map tables, issue forms, agents, skills, the verifier’s guard)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">labels</span> <span class="pre">[PATH]</span></code></p></td>
+<td><p>Create or update the labels (<code class="docutils literal notranslate"><span class="pre">gh</span> <span class="pre">label</span> <span class="pre">create</span> <span class="pre">--force</span></code>); <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> prints the commands</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">map</span> <span class="pre">[PATH]</span></code></p></td>
+<td><p>Write the map tables into <code class="docutils literal notranslate"><span class="pre">AGENTS.md</span></code>; <code class="docutils literal notranslate"><span class="pre">--check</span></code> compares map, folders and file</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">team</span> <span class="pre">render</span></code> / <code class="docutils literal notranslate"><span class="pre">upgrade</span></code> / <code class="docutils literal notranslate"><span class="pre">check</span></code> / <code class="docutils literal notranslate"><span class="pre">add</span></code> / <code class="docutils literal notranslate"><span class="pre">retire</span></code></p></td>
+<td><p>Render the team (a role pinned to an older version is reported <code class="docutils literal notranslate"><span class="pre">behind</span></code> and kept); move it to the installed base; report hand edits and broken anchors; add or retire one overlay item</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">claims</span> <span class="pre">check</span></code></p></td>
+<td><p>The claim ledger’s rules; <code class="docutils literal notranslate"><span class="pre">--commit</span> <span class="pre">REV</span></code> checks a commit against the change rule</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">lint</span></code></p></td>
+<td><p>Notes (ids, links, orphans, citations), claims, and editions and figures through the book kit</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">build</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--edition</span> <span class="pre">human|agent</span></code>, <code class="docutils literal notranslate"><span class="pre">--cut</span> <span class="pre">full|public</span></code>, rendered by the book kit <a class="reference external" href="https://github.com/thorwhalen/bindmark">bindmark</a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">install-skills</span></code></p></td>
+<td><p>Put the <code class="docutils literal notranslate"><span class="pre">quiresmith-setup</span></code> skill in your Claude Code home</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Every command prints JSON and exits non-zero when its report is not ok.</p>
+</section>
+<section id="specializing-the-agents">
+<h2>Specializing the agents<a class="headerlink" href="#specializing-the-agents" title="Link to this heading">#</a></h2>
+<p>Each role ships as a base (front matter and a procedure). A project specializes it with items in <code class="docutils literal notranslate"><span class="pre">team/overlays/&lt;role&gt;.yaml</span></code>: <code class="docutils literal notranslate"><span class="pre">add</span></code> a line, <code class="docutils literal notranslate"><span class="pre">override</span></code> or <code class="docutils literal notranslate"><span class="pre">remove</span></code> an anchored passage. <code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">team</span> <span class="pre">render</span></code> writes base plus overlay into <code class="docutils literal notranslate"><span class="pre">.claude/agents/&lt;role&gt;.md</span></code> with a hash line, so a hand edit is detected and never overwritten without <code class="docutils literal notranslate"><span class="pre">--force</span></code>. Changes that widen what a role can do (tools, MCP servers, permissions, hooks, memory) are applied only when they carry <code class="docutils literal notranslate"><span class="pre">approved_by</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">quiresmith<span class="w"> </span>team<span class="w"> </span>add<span class="w"> </span>editor<span class="w"> </span><span class="s2">"Spell out a unit on its first use in each chapter."</span><span class="w"> </span><span class="se">\</span>
+</span><span data-line="2"><span class="w">  </span>--reason<span class="w"> </span><span class="s2">"two reviews flagged unexplained units"</span><span class="w"> </span>--origin<span class="w"> </span><span class="s2">"issue 41"</span>
+</span><span data-line="3">quiresmith<span class="w"> </span>team<span class="w"> </span>render
+</span></pre></div>
+</div>
+</section>
+<section id="the-verifier">
+<h2>The verifier<a class="headerlink" href="#the-verifier" title="Link to this heading">#</a></h2>
+<p>Only the verifier may mark a claim checked, and it may not check a claim it wrote. Three layers keep it honest: the ledger’s data rules (<code class="docutils literal notranslate"><span class="pre">claims</span> <span class="pre">check</span></code>), a change rule on commits (a commit that marks claims checked must carry <code class="docutils literal notranslate"><span class="pre">Checked-by:</span> <span class="pre">verifier</span></code> and may touch only <code class="docutils literal notranslate"><span class="pre">claims/</span></code>), and a <code class="docutils literal notranslate"><span class="pre">PreToolUse</span></code> hook in the verifier’s own agent file that refuses writes outside <code class="docutils literal notranslate"><span class="pre">claims/</span></code>. A public build is refused while any of its claims is <code class="docutils literal notranslate"><span class="pre">unsupported</span></code>.</p>
+</section>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h2>
+<p>Python 3.10+, <code class="docutils literal notranslate"><span class="pre">git</span></code>, the GitHub command line <code class="docutils literal notranslate"><span class="pre">gh</span></code> (logged in), and the book kit <code class="docutils literal notranslate"><span class="pre">bindmark</span></code> (installed with quiresmith). Optional: <code class="docutils literal notranslate"><span class="pre">mmdc</span></code> (Mermaid to SVG). <code class="docutils literal notranslate"><span class="pre">quiresmith</span> <span class="pre">check</span></code> says what is missing and how to get it.</p>
+</section>
+<section id="design">
+<h2>Design<a class="headerlink" href="#design" title="Link to this heading">#</a></h2>
+<p>The decisions and the research behind them are in <a class="reference external" href="https://github.com/thorwhalen/quiresmith/tree/HEAD/docs/adr"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/adr/</span></code></span></a> and <a class="reference external" href="https://github.com/thorwhalen/quiresmith/tree/HEAD/docs/research/general"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/research/general/</span></code></span></a>. What is deliberately not in this release, and the gaps filed for neighbouring tools, is in <a class="reference external" href="https://github.com/thorwhalen/quiresmith/blob/HEAD/docs/next.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/next.md</span></code></span></a>.</p>
+<p>Seams (one keyword argument each, a working default, a named replacement): <code class="docutils literal notranslate"><span class="pre">render=</span></code> (the book kit for <code class="docutils literal notranslate"><span class="pre">build</span></code> and <code class="docutils literal notranslate"><span class="pre">lint</span></code>: bindmark; Pandoc, Typst or Quarto), <code class="docutils literal notranslate"><span class="pre">runner=</span></code> (the <code class="docutils literal notranslate"><span class="pre">gh</span></code> command line; a GitHub MCP server), <code class="docutils literal notranslate"><span class="pre">template=</span></code> (the built-in template folder; Copier), <code class="docutils literal notranslate"><span class="pre">install=</span></code> (a copy into each Claude home; a Claude Code plugin). v1 has no typeset PDF and no EPUB.</p>
+<p>Settings: a project’s <code class="docutils literal notranslate"><span class="pre">.quiresmith.yaml</span></code> may hold <code class="docutils literal notranslate"><span class="pre">checks:</span></code> (laid key by key over the package’s thresholds; its <code class="docutils literal notranslate"><span class="pre">figures:</span></code> section goes to bindmark’s figure lint) and <code class="docutils literal notranslate"><span class="pre">labels:</span></code> (merged by name with the package’s label list, which is also the routing table and the issue forms).</p>
+<p class="epythet-aggregates">This documentation as a single file: <a href="quiresmith.md">quiresmith.md</a> (Markdown, for agents).</p>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+</section>
+
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-09 10:10 UTC from <a href="https://github.com/thorwhalen/quiresmith/commit/94bdb0812e0df056357f3b780ec6f3f806c072a4">94bdb08</a> (main) · quiresmith 0.0.1 · <a href="about-this-build.html">about this build</a></p>
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-next">
+    <a href="api.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">API reference</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright">
+  <p>
+    Made with
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/thorwhalen/quiresmith" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=fd10adb8"></script>
+      <script src="_static/shibuya.js?v=50760d75"></script></body>
+</html>

@@ -1,0 +1,21 @@
+quiresmith.team
+===============
+
+.. automodule:: quiresmith.team
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      project_skills
+      upgrade
+      base_roles
+      render_role
+      file_status
+      lint_overlay
+      render
+      check
+      add
+      retire
+   
