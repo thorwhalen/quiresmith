@@ -17,6 +17,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from .util import rel_posix
+
 import bindmark
 
 __all__ = [
@@ -114,7 +116,6 @@ def lint_findings(
     lint_report = render.lint(chapters, **kwargs)
     found = [as_finding(f) for f in lint_report.get("findings", [])]
     for f in found:
-        path = Path(f["file"]) if f.get("file") else None
-        if path is not None and path.is_absolute() and path.is_relative_to(project):
-            f["file"] = str(path.relative_to(project))
+        if f.get("file"):
+            f["file"] = rel_posix(f["file"], project)
     return found

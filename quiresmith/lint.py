@@ -22,6 +22,7 @@ from . import claims as _claims
 from .kit import DEFAULT_RENDER, lint_findings
 from .settings import load_settings
 from .util import (
+    rel_posix,
     finding,
     report,
     split_front_matter,
@@ -62,7 +63,7 @@ def lint_notes(
     out: list[dict] = []
     ids: dict[str, str] = {}
     for path in note_files:
-        rel = str(path.relative_to(project))
+        rel = rel_posix(path, project)
         meta, _ = split_front_matter(path.read_text(encoding="utf-8"))
         nid = meta.get("id")
         if not nid:
@@ -101,7 +102,7 @@ def lint_notes(
         keys = None
     inbound: set[Path] = set()
     for path in sorted(set(sources) | set(note_files)):
-        rel = str(path.relative_to(project))
+        rel = rel_posix(path, project)
         text = path.read_text(encoding="utf-8")
         for n, line in enumerate(text.splitlines(), start=1):
             for target in _LINK.findall(line):
@@ -140,7 +141,7 @@ def lint_notes(
                     "warning",
                     "note-orphan",
                     "no chapter or note links to this note",
-                    file=str(path.relative_to(project)),
+                    file=rel_posix(path, project),
                 )
             )
     return out

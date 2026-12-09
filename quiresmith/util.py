@@ -31,6 +31,7 @@ __all__ = [
     "sha256_text",
     "append_jsonl",
     "read_jsonl",
+    "rel_posix",
     "subprocess_runner",
     "utc_now",
     "package_version",
@@ -141,6 +142,25 @@ def read_jsonl(path: str | Path) -> list[tuple[int, Any]]:
         except ValueError as e:
             out.append((n, ValueError(str(e))))
     return out
+
+
+def rel_posix(path: str | Path, root: str | Path) -> str:
+    """``path`` relative to ``root`` in POSIX form, so reports read the same on every OS.
+
+    A path outside ``root`` is returned whole, still with forward slashes.
+
+    >>> rel_posix("/p/notes/a.md", "/p")
+    'notes/a.md'
+    >>> rel_posix("/elsewhere/b.md", "/p")
+    '/elsewhere/b.md'
+    """
+    path, root = Path(path), Path(root)
+    for p, r in ((path, root), (path.resolve(), root.resolve())):
+        try:
+            return p.relative_to(r).as_posix()
+        except ValueError:
+            continue
+    return path.as_posix()
 
 
 def subprocess_runner(argv: Sequence[str], *, cwd: str | Path | None = None) -> Any:

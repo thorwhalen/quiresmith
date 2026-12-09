@@ -186,7 +186,9 @@ def test_a_new_version_is_behind_until_upgrade(project, monkeypatch):
     assert (agent.read_text(), skill.read_text()) == before
     roster = yaml.safe_load((project / "team" / "team.yaml").read_text())
     assert roster["roles"]["editor"]["base_version"] != "9.9.9"
-    assert any(f["rule"] == "behind" for f in quiresmith.team_check(project)["findings"])
+    assert any(
+        f["rule"] == "behind" for f in quiresmith.team_check(project)["findings"]
+    )
 
     upgraded = quiresmith.team_upgrade(project)
     assert upgraded["ok"]

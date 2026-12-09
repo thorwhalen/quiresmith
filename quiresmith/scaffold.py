@@ -27,6 +27,7 @@ from .kit import default_editions_text
 from .labels import issue_forms
 from .settings import CONFIG_FILE, label_set
 from .util import (
+    rel_posix,
     Runner,
     data_path,
     dump_yaml,
@@ -61,7 +62,7 @@ def _template_files(template: Path):
 
 
 def _write_once(dst: Path, text: str, project: Path, dry_run: bool) -> dict:
-    rel = str(dst.relative_to(project))
+    rel = rel_posix(dst, project)
     if dst.exists():
         return {"file": rel, "action": "keep"}
     if not dry_run:
@@ -190,11 +191,11 @@ def _sync_issue_forms(project: Path) -> list[dict]:
     for name, text in issue_forms(label_set(project)).items():
         dst = target / name
         if dst.exists() and dst.read_text(encoding="utf-8") == text:
-            out.append({"file": str(dst.relative_to(project)), "action": "unchanged"})
+            out.append({"file": rel_posix(dst, project), "action": "unchanged"})
             continue
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(text, encoding="utf-8")
-        out.append({"file": str(dst.relative_to(project)), "action": "update"})
+        out.append({"file": rel_posix(dst, project), "action": "update"})
     return out
 
 

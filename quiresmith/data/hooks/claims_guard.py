@@ -21,8 +21,11 @@ def verdict(payload: dict, project_dir: str) -> tuple[int, str]:
         return 0, ""
     root = os.path.realpath(project_dir)
     full = os.path.realpath(os.path.join(root, target))
-    rel = os.path.relpath(full, root)
-    first = rel.split(os.sep, 1)[0]
+    try:
+        rel = os.path.relpath(full, root).replace(os.sep, "/")
+    except ValueError:  # another drive (Windows): outside the project
+        rel = full.replace(os.sep, "/")
+    first = rel.split("/", 1)[0]
     if first in ALLOWED and not rel.startswith(".."):
         return 0, ""
     return 2, (

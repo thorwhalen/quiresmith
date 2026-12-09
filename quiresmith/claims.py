@@ -28,6 +28,7 @@ from pathlib import Path
 
 from .settings import load_settings
 from .util import (
+    rel_posix,
     QuiresmithError,
     Runner,
     finding,
@@ -232,7 +233,7 @@ def check(path: str = ".", *, settings: dict | None = None) -> dict:
     counts = dict.fromkeys(STATUSES, 0)
     for ledger in sorted((project / "claims").glob("*.jsonl")):
         rows = read_jsonl(ledger)
-        rel = str(ledger.relative_to(project))
+        rel = rel_posix(ledger, project)
         findings += check_rows(rows, ledger=rel, project=project, settings=settings)
         for _, row in rows:
             if isinstance(row, dict) and row.get("status") in counts:

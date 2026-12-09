@@ -1,6 +1,7 @@
 """labels (dry run), map, lint of notes, check, install-skills, the verifier guard and the CLI."""
 
 import json
+import os
 import subprocess
 import sys
 from types import SimpleNamespace
@@ -69,7 +70,12 @@ def test_project_labels_merge_by_name(project):
 def test_issue_forms_come_from_the_label_list(project):
     forms = issue_forms(label_set(project))
     assert {
-        "idea.yml", "research.yml", "verify.yml", "draft.yml", "figure.yml", "config.yml",
+        "idea.yml",
+        "research.yml",
+        "verify.yml",
+        "draft.yml",
+        "figure.yml",
+        "config.yml",
     } == set(forms)
     on_disk = project / ".github" / "ISSUE_TEMPLATE" / "figure.yml"
     assert on_disk.read_text() == forms["figure.yml"]
@@ -105,7 +111,9 @@ def test_routes_come_from_labels_and_text_outside_markers_kept(project):
 
 def test_map_check_fails_on_a_kind_that_is_not_a_label(project):
     map_path = project / "map.yaml"
-    map_path.write_text(map_path.read_text().replace("kinds: [figure]", "kinds: [figure, sketch]"))
+    map_path.write_text(
+        map_path.read_text().replace("kinds: [figure]", "kinds: [figure, sketch]")
+    )
     found = quiresmith.check_map(project)["findings"]
     kind = [f for f in found if f["rule"] == "map-kind"]
     assert len(kind) == 1 and "'sketch'" in kind[0]["message"]
@@ -194,19 +202,27 @@ def test_check_passes_when_everything_answers(recorder):
 
 def test_install_skills_copies_setup_with_version(tmp_path):
     rows = quiresmith.install_skills(home=str(tmp_path))
-    assert [(r["name"], r["action"], r["method"]) for r in rows] == [("quiresmith-setup", "install", "copy")]
+    assert [(r["name"], r["action"], r["method"]) for r in rows] == [
+        ("quiresmith-setup", "install", "copy")
+    ]
     dest = tmp_path / "skills" / "quiresmith-setup"
     assert not dest.is_symlink()
     skill = (dest / "SKILL.md").read_text()
     assert "quiresmith-version:" in skill and "name: quiresmith-setup" in skill
-    assert [r["action"] for r in quiresmith.install_skills(home=str(tmp_path))] == ["ok"]
+    assert [r["action"] for r in quiresmith.install_skills(home=str(tmp_path))] == [
+        "ok"
+    ]
 
 
 def test_install_skills_replaces_an_older_quiresmith_copy(tmp_path):
     dest = tmp_path / "skills" / "quiresmith-setup"
     dest.mkdir(parents=True)
-    (dest / "SKILL.md").write_text("---\nname: quiresmith-setup\nmetadata:\n  quiresmith-version: 0.0.0\n---\nOld.\n")
-    assert [r["action"] for r in quiresmith.install_skills(home=str(tmp_path))] == ["install"]
+    (dest / "SKILL.md").write_text(
+        "---\nname: quiresmith-setup\nmetadata:\n  quiresmith-version: 0.0.0\n---\nOld.\n"
+    )
+    assert [r["action"] for r in quiresmith.install_skills(home=str(tmp_path))] == [
+        "install"
+    ]
     assert "Old." not in (dest / "SKILL.md").read_text()
 
 
@@ -218,7 +234,7 @@ def _guard(project, target):
     script = project / ".claude" / "hooks" / "quiresmith_claims_guard.py"
     return subprocess.run(
         [sys.executable, str(script)], input=payload, capture_output=True, text=True,
-        env={"CLAUDE_PROJECT_DIR": str(project), "PATH": ""},
+        env={**os.environ, "CLAUDE_PROJECT_DIR": str(project)},
     )  # fmt: skip
 
 
@@ -282,7 +298,9 @@ def test_build_and_lint_delegate_to_bindmark(project):
     )
     report = quiresmith.lint(str(project))
     kit = [f for f in report["findings"] if f["part"] == "kit"]
-    assert any(f["rule"] == "figure_missing" and f["level"] == "error" for f in kit), kit
+    assert any(f["rule"] == "figure_missing" and f["level"] == "error" for f in kit), (
+        kit
+    )
     assert all(f["file"] == "chapters/01-tides.md" for f in kit if f.get("file"))
     (project / "figures" / "f01-tides.svg").write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" aria-label="two peaks"><text x="1" y="5">x</text></svg>'
@@ -295,7 +313,9 @@ def test_build_and_lint_delegate_to_bindmark(project):
 
 
 def test_public_cut_refused_with_unsupported_claims(project):
-    (project / "chapters" / "01-tides.md").write_text("# Tides\n\nThe pools refill twice a day.\n")
+    (project / "chapters" / "01-tides.md").write_text(
+        "# Tides\n\nThe pools refill twice a day.\n"
+    )
     row = {
         "id": "c-1", "text": "t", "where": {"file": "chapters/01-tides.md"}, "status": "unsupported",
         "written_by": "main", "checked_by": "verifier", "checked_at": "2026-12-09", "sources": [],

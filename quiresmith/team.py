@@ -23,6 +23,7 @@ from typing import Any
 
 from .settings import load_settings
 from .util import (
+    rel_posix,
     QuiresmithError,
     append_jsonl,
     data_path,
@@ -436,7 +437,7 @@ def _write_generated(
 ) -> tuple[str, list[dict]]:
     """Write a tool-owned file unless a person changed it. Returns ``(action, findings)``."""
     status = file_status(path)
-    rel = str(path)
+    rel = path.as_posix()
     if status in ("hand-edited", "foreign") and not force:
         what = (
             "was edited by hand"
@@ -522,7 +523,7 @@ def render(
     for role in roles or base_roles(roles_dir):
         entry = entries.get(role) or {}
         target = p["agents"] / f"{role}.md"
-        rel = str(target.relative_to(project))
+        rel = rel_posix(target, project)
         if entry.get("mode") == "fork":
             results.append({"role": role, "action": "fork", "file": rel})
             continue
@@ -597,7 +598,7 @@ def render(
     )
     if pinned and pinned != version and not upgrade:
         for target, _, name in generated:
-            behind(name, pinned, str(target.relative_to(project)))
+            behind(name, pinned, rel_posix(target, project))
     else:
         all_written = True
         for target, content, name in generated:
@@ -619,7 +620,7 @@ def render(
                 {
                     "name": name,
                     "action": action,
-                    "file": str(target.relative_to(project)),
+                    "file": rel_posix(target, project),
                 }
             )
         if all_written:
@@ -668,7 +669,7 @@ def check(
                 overlay, base_meta, base_body, role=role, limits=limits
             )
         status = file_status(target)
-        rel = str(target.relative_to(project))
+        rel = rel_posix(target, project)
         if status == "missing":
             findings.append(
                 finding(
@@ -721,7 +722,7 @@ def check(
     for name in project_skills(skills_dir):
         target = p["skills"] / name / "SKILL.md"
         status = file_status(target)
-        rel = str(target.relative_to(project))
+        rel = rel_posix(target, project)
         if status in ("hand-edited", "foreign"):
             findings.append(
                 finding("error", "hand-edit", f"{rel} is {status}", file=rel)
@@ -817,7 +818,7 @@ def add(
     return {
         "role": role,
         "item": item_id,
-        "file": str(path.relative_to(project)),
+        "file": rel_posix(path, project),
         "next": "quiresmith team render",
     }
 
