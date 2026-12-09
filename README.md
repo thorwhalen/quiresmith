@@ -38,7 +38,7 @@ Or just tell Claude Code "I want to write a book about tide pools": the `quiresm
 | `quiresmith map [PATH]` | Write the map tables into `AGENTS.md`; `--check` compares map, folders and file |
 | `quiresmith team render` / `upgrade` / `check` / `add` / `retire` | Render the team (a role pinned to an older version is reported `behind` and kept); move it to the installed base; report hand edits and broken anchors; add or retire one overlay item |
 | `quiresmith claims check` | The claim ledger's rules; `--commit REV` checks a commit against the change rule |
-| `quiresmith lint` | Notes (ids, links, orphans, citations), claims, and editions and figures through the book kit |
+| `quiresmith lint` | Chapter order, notes (ids, links, orphans, citations; code is skipped), claims, and editions, figures and in-page anchors through the book kit, with its statistics per chapter (visible words, figures, longest run without a visual) |
 | `quiresmith build` | `--edition human\|agent`, `--cut full\|public`, rendered by the book kit [bindmark](https://github.com/thorwhalen/bindmark) |
 | `quiresmith install-skills` | Put the `quiresmith-setup` skill in your Claude Code home |
 
@@ -68,4 +68,11 @@ The decisions and the research behind them are in [`docs/adr/`](docs/adr) and [`
 
 Seams (one keyword argument each, a working default, a named replacement): `render=` (the book kit for `build` and `lint`: bindmark; Pandoc, Typst or Quarto), `runner=` (the `gh` command line; a GitHub MCP server), `template=` (the built-in template folder; Copier), `install=` (a copy into each Claude home; a Claude Code plugin). v1 has no typeset PDF and no EPUB.
 
-Settings: a project's `.quiresmith.yaml` may hold `checks:` (laid key by key over the package's thresholds; its `figures:` section goes to bindmark's figure lint) and `labels:` (merged by name with the package's label list, which is also the routing table and the issue forms).
+Settings: a project's `.quiresmith.yaml` may hold `checks:` (laid key by key over the package's thresholds; its `figures:` section goes to bindmark's figure lint), `labels:` (merged by name with the package's label list, which is also the routing table and the issue forms), and two keys for the build:
+
+```yaml
+chapters: [preface.md, ch1-tides.md, ch2-pools.md]   # reading order; optional
+theme: theme.yaml        # bindmark tokens file (light, dark, fonts, css); optional
+```
+
+Without `chapters:`, chapters are read in the book kit's order: a numeric front-matter `order` first, then natural name order (`ch2` before `ch10`). With it, the listed files come first and any other chapter follows, with a lint warning. The theme's `css` extends bindmark's default stylesheet (`replace_css: true` replaces it); `lint` uses the theme's colours for the figure colour check.

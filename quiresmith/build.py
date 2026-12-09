@@ -1,7 +1,7 @@
 """``quiresmith build``: one edition of the project, rendered by the book kit.
 
-quiresmith gathers what bindmark needs (the chapter files, the title from
-``.quiresmith.yaml``, the project's ``editions.yaml``) and hands them to one ``bindmark.build`` call (the ``render=`` seam, default the
+quiresmith gathers what bindmark needs (the chapter files in reading order, the
+title and ``theme:`` from ``.quiresmith.yaml``, the project's ``editions.yaml``) and hands them to one ``bindmark.build`` call (the ``render=`` seam, default the
 :mod:`bindmark` module; see :mod:`quiresmith.kit`), which owns the output layout
 ``build/<cut>/{human,agent}/``, the private-file skip and the fail-closed cut checks.
 
@@ -18,7 +18,7 @@ from pathlib import Path
 from .claims import check as check_claims
 from .kit import DEFAULT_RENDER, EDITION_OUTPUTS, build_outputs
 from .lint import chapter_files
-from .settings import project_config
+from .settings import project_config, theme_path
 from .util import QuiresmithError, read_jsonl
 
 __all__ = ["build", "EDITIONS", "CUTS"]
@@ -54,7 +54,8 @@ def build(
     if cut not in CUTS:
         raise QuiresmithError(f"cut must be one of {CUTS}, got {cut!r}")
     project = Path(path).resolve()
-    chapters = chapter_files(project)
+    config = project_config(project)
+    chapters = chapter_files(project, config)
     if not chapters:
         raise QuiresmithError(f"no chapters in {project / 'chapters'}")
     rows = _claim_rows(project, chapters)
@@ -73,7 +74,6 @@ def build(
             raise QuiresmithError(
                 "the public cut is refused: `quiresmith claims check` reports errors"
             )
-    config = project_config(project)
     result = build_outputs(
         chapters,
         out_dir=Path(out) if out else project / "build" / cut,
@@ -82,6 +82,7 @@ def build(
         title=config.get("title") or project.name,
         summary=config.get("summary", ""),
         editions=project / "editions.yaml",
+        theme=theme_path(project, config),
         render=render,
     )
     return {"ok": True, "claims": counts, **result}

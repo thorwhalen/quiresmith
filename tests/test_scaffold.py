@@ -75,3 +75,18 @@ def test_create_repo_runs_git_then_gh(tmp_path, recorder):
 
 def test_slugify():
     assert scaffold.slugify("  Hello, World!  ") == "hello-world"
+
+
+def test_init_puts_gitkeep_only_in_empty_folders(tmp_path):
+    root = tmp_path / "manuscript"
+    (root / "chapters").mkdir(parents=True)
+    (root / "chapters" / "01-tides.md").write_text("# Tides\n")
+    (root / "notes").mkdir()
+    (root / "notes" / ".DS_Store").write_text("")
+    result = quiresmith.init(str(root), title="Tides")
+    assert not (root / "chapters" / ".gitkeep").exists()
+    assert (root / "notes" / ".gitkeep").exists()  # OS litter is not content
+    assert (root / "figures" / ".gitkeep").exists()  # a new folder
+    actions = {f["file"]: f["action"] for f in result["files"]}
+    assert actions["chapters/.gitkeep"] == "skip"
+    assert actions["figures/.gitkeep"] == "create"
