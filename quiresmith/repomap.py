@@ -14,7 +14,14 @@ from pathlib import Path
 
 from .settings import label_set, load_settings
 from .settings import routes as label_routes
-from .util import QuiresmithError, data_path, finding, read_yaml, report, split_front_matter
+from .util import (
+    QuiresmithError,
+    data_path,
+    finding,
+    read_yaml,
+    report,
+    split_front_matter,
+)
 
 __all__ = [
     "BEGIN",
@@ -172,7 +179,10 @@ def _rule_paths(rule_file: Path) -> list[str]:
 
 
 def check_map(
-    project: str | Path = ".", *, target: str = "AGENTS.md", settings: dict | None = None
+    project: str | Path = ".",
+    *,
+    target: str = "AGENTS.md",
+    settings: dict | None = None,
 ) -> dict:
     """Compare the map with the folders and with ``target``; return a report.
 
@@ -195,7 +205,12 @@ def check_map(
         for kind in area.get("kinds") or []:
             if kind not in kinds:
                 findings.append(
-                    finding("error", "map-kind", f"area {area['path']}: kind {kind!r} is not a label", file="map.yaml")
+                    finding(
+                        "error",
+                        "map-kind",
+                        f"area {area['path']}: kind {kind!r} is not a label",
+                        file="map.yaml",
+                    )
                 )
     ignored = set(limits.get("ignore_top_level", []))
     for child in sorted(project.iterdir()):
@@ -261,7 +276,10 @@ def check_map(
         )
     else:
         text = path.read_text(encoding="utf-8")
-        if _replace_region(text, render_tables(map_data, label_routes(project))) != text:
+        if (
+            _replace_region(text, render_tables(map_data, label_routes(project)))
+            != text
+        ):
             findings.append(
                 finding(
                     "error",

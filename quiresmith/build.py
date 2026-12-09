@@ -58,13 +58,21 @@ def build(
     if not chapters:
         raise QuiresmithError(f"no chapters in {project / 'chapters'}")
     rows = _claim_rows(project, chapters)
-    counts = {s: sum(r.get("status") == s for r in rows) for s in ("unchecked", "unsupported")}
+    counts = {
+        s: sum(r.get("status") == s for r in rows) for s in ("unchecked", "unsupported")
+    }
     if cut == "public":
         if counts["unsupported"]:
-            bad = sorted(r.get("id", "?") for r in rows if r.get("status") == "unsupported")
-            raise QuiresmithError(f"the public cut is refused: unsupported claims {', '.join(bad)}")
+            bad = sorted(
+                r.get("id", "?") for r in rows if r.get("status") == "unsupported"
+            )
+            raise QuiresmithError(
+                f"the public cut is refused: unsupported claims {', '.join(bad)}"
+            )
         if not check_claims(project)["ok"]:
-            raise QuiresmithError("the public cut is refused: `quiresmith claims check` reports errors")
+            raise QuiresmithError(
+                "the public cut is refused: `quiresmith claims check` reports errors"
+            )
     config = project_config(project)
     result = build_outputs(
         chapters,

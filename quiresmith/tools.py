@@ -43,7 +43,9 @@ def team_render(
     return team.render(path, roles=role, force=force)
 
 
-def team_upgrade(path: str = ".", *, role: list[str] | None = None, force: bool = False) -> dict:
+def team_upgrade(
+    path: str = ".", *, role: list[str] | None = None, force: bool = False
+) -> dict:
     """Render roles and skills from the installed base and move their pinned versions."""
     return team.upgrade(path, roles=role, force=force)
 

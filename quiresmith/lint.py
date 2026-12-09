@@ -51,7 +51,9 @@ def _citations(text: str) -> set[str]:
     return {k.rstrip(".:") for k in keys}
 
 
-def lint_notes(project: str | Path = ".", *, settings: dict | None = None) -> list[dict]:
+def lint_notes(
+    project: str | Path = ".", *, settings: dict | None = None
+) -> list[dict]:
     """Findings for notes, links and citations."""
     project = Path(project)
     settings = (settings or load_settings(project)).get("notes", {})

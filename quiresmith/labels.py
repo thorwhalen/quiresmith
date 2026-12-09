@@ -72,7 +72,11 @@ def issue_forms(entries: list[dict]) -> dict[str, str]:
             attributes = {"label": f["label"]}
             if f.get("description"):
                 attributes["description"] = f["description"]
-            item = {"type": f.get("type", "textarea"), "id": f["id"], "attributes": attributes}
+            item = {
+                "type": f.get("type", "textarea"),
+                "id": f["id"],
+                "attributes": attributes,
+            }
             if f.get("required"):
                 item["validations"] = {"required": True}
             body.append(item)
@@ -101,17 +105,51 @@ def labels(
     entries = label_set(path if Path(path).exists() else None)
     commands = label_commands(entries, repo=repo)
     if dry_run:
-        return {"ok": True, "dry_run": True, "commands": [shlex.join(c) for c in commands]}
-    if runner is subprocess_runner:  # without --repo, gh reads the repository from the folder
+        return {
+            "ok": True,
+            "dry_run": True,
+            "commands": [shlex.join(c) for c in commands],
+        }
+    if (
+        runner is subprocess_runner
+    ):  # without --repo, gh reads the repository from the folder
         runner = functools.partial(subprocess_runner, cwd=path)
     results = []
     for argv in commands:
         done = runner(argv)
-        results.append({"label": argv[3], "returncode": done.returncode, "stderr": (done.stderr or "").strip()})
-    listing = ["gh", "label", "list", "--limit", "500", "--json", "name", "--jq", ".[].name"]
+        results.append(
+            {
+                "label": argv[3],
+                "returncode": done.returncode,
+                "stderr": (done.stderr or "").strip(),
+            }
+        )
+    listing = [
+        "gh",
+        "label",
+        "list",
+        "--limit",
+        "500",
+        "--json",
+        "name",
+        "--jq",
+        ".[].name",
+    ]
     if repo:
         listing += ["--repo", repo]
     done = runner(listing)
     known = {e["name"] for e in entries}
-    unknown = sorted(n.strip() for n in (done.stdout or "").splitlines() if n.strip() and n.strip() not in known) if done.returncode == 0 else []
-    return {"ok": all(r["returncode"] == 0 for r in results), "applied": results, "unknown": unknown}
+    unknown = (
+        sorted(
+            n.strip()
+            for n in (done.stdout or "").splitlines()
+            if n.strip() and n.strip() not in known
+        )
+        if done.returncode == 0
+        else []
+    )
+    return {
+        "ok": all(r["returncode"] == 0 for r in results),
+        "applied": results,
+        "unknown": unknown,
+    }

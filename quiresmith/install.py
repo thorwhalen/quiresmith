@@ -31,7 +31,9 @@ STAMP_KEY = "quiresmith-version"
 
 def user_skills() -> list[str]:
     """Names of the skills installed at user level: the folders of ``data/skills/``."""
-    return sorted(p.name for p in data_path("skills").iterdir() if (p / "SKILL.md").exists())
+    return sorted(
+        p.name for p in data_path("skills").iterdir() if (p / "SKILL.md").exists()
+    )
 
 
 def _stage(root: Path, version: str) -> Path:
@@ -45,7 +47,10 @@ def _stage(root: Path, version: str) -> Path:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 if path.name == "SKILL.md":
                     meta, body = split_front_matter(path.read_text(encoding="utf-8"))
-                    meta["metadata"] = {**(meta.get("metadata") or {}), STAMP_KEY: version}
+                    meta["metadata"] = {
+                        **(meta.get("metadata") or {}),
+                        STAMP_KEY: version,
+                    }
                     target.write_text(join_front_matter(meta, body), encoding="utf-8")
                 else:
                     target.write_bytes(path.read_bytes())
@@ -80,6 +85,19 @@ def install_skills(
         for h in homes:
             for name in user_skills():
                 replace = force or _ours(h, name)
-                for row in install(staged, homes=[h], only=[name], copy=True, force=replace, dry_run=dry_run):
-                    rows.append({**row, "source": str(data_path("skills", name)), "version": version})
+                for row in install(
+                    staged,
+                    homes=[h],
+                    only=[name],
+                    copy=True,
+                    force=replace,
+                    dry_run=dry_run,
+                ):
+                    rows.append(
+                        {
+                            **row,
+                            "source": str(data_path("skills", name)),
+                            "version": version,
+                        }
+                    )
     return rows

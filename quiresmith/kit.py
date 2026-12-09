@@ -64,7 +64,9 @@ def build_outputs(
     render: Any = DEFAULT_RENDER,
 ) -> dict:
     """One ``render.build`` call for an edition (or all outputs); paths returned as strings."""
-    kwargs: dict[str, Any] = dict(out_dir=out_dir, title=title, summary=summary, cut=cut)
+    kwargs: dict[str, Any] = dict(
+        out_dir=out_dir, title=title, summary=summary, cut=cut
+    )
     if editions is not None and Path(editions).exists():
         kwargs["editions"] = Path(editions)
     outputs = EDITION_OUTPUTS[edition]

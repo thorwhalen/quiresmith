@@ -21,7 +21,14 @@ from typing import Any
 
 from .util import QuiresmithError, data_path, read_yaml
 
-__all__ = ["CONFIG_FILE", "project_config", "load_settings", "label_set", "routes", "merge"]
+__all__ = [
+    "CONFIG_FILE",
+    "project_config",
+    "load_settings",
+    "label_set",
+    "routes",
+    "merge",
+]
 
 #: The project's own settings file, at its root.
 CONFIG_FILE = ".quiresmith.yaml"
@@ -36,7 +43,9 @@ def merge(base: Any, over: Any) -> Any:
     if isinstance(base, dict) and isinstance(over, dict):
         out = dict(base)
         for key, value in over.items():
-            out[key] = merge(base.get(key), value) if key in base else copy.deepcopy(value)
+            out[key] = (
+                merge(base.get(key), value) if key in base else copy.deepcopy(value)
+            )
         return out
     return copy.deepcopy(over)
 
@@ -65,15 +74,21 @@ def label_set(project: str | Path | None = None) -> list[dict]:
     """
     base = (read_yaml(data_path("labels.yaml"), {}) or {}).get("labels") or []
     over = project_config(project).get("labels") or []
-    if not isinstance(over, list) or not all(isinstance(e, dict) and e.get("name") for e in over):
-        raise QuiresmithError(f"`labels:` in {CONFIG_FILE} must be a list of entries with a `name`")
+    if not isinstance(over, list) or not all(
+        isinstance(e, dict) and e.get("name") for e in over
+    ):
+        raise QuiresmithError(
+            f"`labels:` in {CONFIG_FILE} must be a list of entries with a `name`"
+        )
     by_name = {e["name"]: dict(e) for e in base}
     for entry in over:
         by_name[entry["name"]] = {**by_name.get(entry["name"], {}), **entry}
     return list(by_name.values())
 
 
-def routes(project: str | Path | None = None, *, labels: list[dict] | None = None) -> dict:
+def routes(
+    project: str | Path | None = None, *, labels: list[dict] | None = None
+) -> dict:
     """``{kind: {to, then}}`` for every label that carries a route."""
     entries = labels if labels is not None else label_set(project)
     return {e["name"]: dict(e["route"]) for e in entries if e.get("route")}

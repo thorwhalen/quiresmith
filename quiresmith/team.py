@@ -330,7 +330,9 @@ def lint_overlay(
     return out
 
 
-def _apply_frontmatter(base_meta: dict, overlay: dict, limits: dict | None = None) -> dict:
+def _apply_frontmatter(
+    base_meta: dict, overlay: dict, limits: dict | None = None
+) -> dict:
     meta = dict(base_meta)
     widening_fields = set(_limits(limits).get("widening_fields", []))
     for field, change in (overlay.get("frontmatter") or {}).items():
@@ -509,7 +511,12 @@ def render(
     def behind(name: str, pinned: str, rel: str) -> None:
         results.append({"name": name, "action": "behind", "file": rel})
         findings.append(
-            finding("warning", "behind", f"{name} is pinned to {pinned}; installed is {version}. Run `quiresmith team upgrade`", file=rel)
+            finding(
+                "warning",
+                "behind",
+                f"{name} is pinned to {pinned}; installed is {version}. Run `quiresmith team upgrade`",
+                file=rel,
+            )
         )
 
     for role in roles or base_roles(roles_dir):
@@ -525,34 +532,68 @@ def render(
             continue
         overlay = _read_overlay(project, role)
         base_meta, base_body = _load_base(role, roles_dir)
-        problems = lint_overlay(overlay, base_meta, base_body, role=role, limits=limits) if overlay else []
+        problems = (
+            lint_overlay(overlay, base_meta, base_body, role=role, limits=limits)
+            if overlay
+            else []
+        )
         findings += problems
         if any(f["level"] == "error" for f in problems):
             results.append({"role": role, "action": "held", "file": rel})
             continue
-        action, extra = _write_generated(target, render_role(role, overlay, roles_dir=roles_dir, limits=limits), force=force)
+        action, extra = _write_generated(
+            target,
+            render_role(role, overlay, roles_dir=roles_dir, limits=limits),
+            force=force,
+        )
         findings += extra
         if action == "skipped":
             results.append({"role": role, "action": action, "file": rel})
             continue
-        mode = "overlay" if (overlay.get("items") or overlay.get("frontmatter")) else "base"
+        mode = (
+            "overlay"
+            if (overlay.get("items") or overlay.get("frontmatter"))
+            else "base"
+        )
         moved = bool(pinned) and pinned != version
         if action == "render":
-            row = {"role": role, "action": "upgrade" if moved else "render", "by": by, "base_version": version, "mode": mode}
+            row = {
+                "role": role,
+                "action": "upgrade" if moved else "render",
+                "by": by,
+                "base_version": version,
+                "mode": mode,
+            }
             if moved:
                 row["from_version"] = pinned
             _ledger(project, **row)
         entries[role] = {"mode": mode, "base_version": version}
-        results.append({"role": role, "action": "upgrade" if moved and action == "render" else action, "file": rel})
+        results.append(
+            {
+                "role": role,
+                "action": "upgrade" if moved and action == "render" else action,
+                "file": rel,
+            }
+        )
 
     pinned = roster.get("skills_version")
     generated = [
-        (p["skills"] / name / "SKILL.md", _render_skill(name, skills_dir), f"skill:{name}")
+        (
+            p["skills"] / name / "SKILL.md",
+            _render_skill(name, skills_dir),
+            f"skill:{name}",
+        )
         for name in project_skills(skills_dir)
     ]
     guard = data_path("hooks", "claims_guard.py").read_text(encoding="utf-8")
     generated.append(
-        (p["hooks"] / "quiresmith_claims_guard.py", _stamp(guard, source="re-rendered by `quiresmith team render`.", comment="py"), "hook:claims_guard")
+        (
+            p["hooks"] / "quiresmith_claims_guard.py",
+            _stamp(
+                guard, source="re-rendered by `quiresmith team render`.", comment="py"
+            ),
+            "hook:claims_guard",
+        )
     )
     if pinned and pinned != version and not upgrade:
         for target, _, name in generated:
@@ -565,11 +606,22 @@ def render(
             all_written &= action != "skipped"
             moved = bool(pinned) and pinned != version
             if action == "render":
-                row = {"role": name, "action": "upgrade" if moved else "render", "by": by, "base_version": version}
+                row = {
+                    "role": name,
+                    "action": "upgrade" if moved else "render",
+                    "by": by,
+                    "base_version": version,
+                }
                 if moved:
                     row["from_version"] = pinned
                 _ledger(project, **row)
-            results.append({"name": name, "action": action, "file": str(target.relative_to(project))})
+            results.append(
+                {
+                    "name": name,
+                    "action": action,
+                    "file": str(target.relative_to(project)),
+                }
+            )
         if all_written:
             roster["skills_version"] = version
     _write_roster(p["roster"], roster)
@@ -612,7 +664,9 @@ def check(
         overlay = _read_overlay(project, role)
         base_meta, base_body = _load_base(role, roles_dir)
         if overlay:
-            findings += lint_overlay(overlay, base_meta, base_body, role=role, limits=limits)
+            findings += lint_overlay(
+                overlay, base_meta, base_body, role=role, limits=limits
+            )
         status = file_status(target)
         rel = str(target.relative_to(project))
         if status == "missing":
@@ -657,7 +711,12 @@ def check(
     pinned = full_roster.get("skills_version")
     if pinned and pinned != version:
         findings.append(
-            finding("warning", "behind", f"project skills were rendered from {pinned}; installed is {version}. Run `quiresmith team upgrade`", file="team/team.yaml")
+            finding(
+                "warning",
+                "behind",
+                f"project skills were rendered from {pinned}; installed is {version}. Run `quiresmith team upgrade`",
+                file="team/team.yaml",
+            )
         )
     for name in project_skills(skills_dir):
         target = p["skills"] / name / "SKILL.md"
