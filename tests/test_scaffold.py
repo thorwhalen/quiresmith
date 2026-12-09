@@ -52,7 +52,7 @@ def test_init_adopts_existing_content(tmp_path):
     assert "<!-- quiresmith:map:begin -->" in agents and "## Who does what" in agents
 
 
-def test_dry_run_touches_nothing_and_repo_is_private_by_default(tmp_path, recorder):
+def test_dry_run_touches_nothing_and_new_repo_is_not_public(tmp_path, recorder):
     root = tmp_path / "new"
     result = quiresmith.init(
         str(root), create_repo=True, owner="someone", dry_run=True, runner=recorder
