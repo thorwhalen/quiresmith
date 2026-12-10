@@ -6,7 +6,9 @@ import subprocess
 import pytest
 
 import quiresmith
+from quiresmith import claims
 from quiresmith.claims import check_rows
+from quiresmith.util import QuiresmithError
 
 
 def _row(**over):
@@ -153,3 +155,75 @@ def test_change_rule_on_commits(ledger_project):
     assert (
         not report["ok"] and report["findings"][0]["rule"] == "verifier-outside-claims"
     )
+
+
+MANUSCRIPT = """---
+title: Tides
+---
+
+# Tides
+
+The moon pulls the sea [1]. Nothing cited here. It happens twice a day, e.g. at dawn. [2, 3]
+
+| Port | Range [1-2] |
+
+```
+not a claim [1].
+```
+
+Code `a[1]` is not a citation. A [1](https://example.org) link is not one either [9].
+
+## References
+
+1. A. Author, Tides, 2020. https://example.org/tides.
+2. B. Author,
+   Seas.
+[3] C. Author, Moons. <https://example.org/m>
+"""
+
+
+def test_seed_writes_unchecked_rows_and_sources(project):
+    (project / "chapters" / "01-tides.md").write_text(MANUSCRIPT, encoding="utf-8")
+    result = quiresmith.tools.claims_seed("01-tides", path=str(project))
+    assert (result["rows_added"], result["sources_added"]) == (4, 3)
+    assert [f["rule"] for f in result["findings"]] == ["reference-unlisted"]
+    ledger = project / "claims" / "01-tides.jsonl"
+    rows = [json.loads(x) for x in ledger.read_text(encoding="utf-8").splitlines()]
+    assert [[s["key"][-1] for s in r["sources"]] for r in rows] == [
+        ["1"],
+        ["2", "3"],
+        ["1", "2"],
+        [],
+    ]
+    assert {r["status"] for r in rows} == {"unchecked"}
+    sources = json.loads((project / "sources" / "sources.json").read_text("utf-8"))
+    assert sources[0]["URL"] == "https://example.org/tides"
+    assert sources[1]["title"] == "B. Author, Seas."
+    checked = claims.check(str(project))
+    assert checked["ok"] and not checked["findings"]
+
+
+def test_seed_again_only_adds(project):
+    chapter = project / "chapters" / "01-tides.md"
+    chapter.write_text(MANUSCRIPT, encoding="utf-8")
+    quiresmith.tools.claims_seed("01-tides", path=str(project))
+    ledger = project / "claims" / "01-tides.jsonl"
+    before = ledger.read_text(encoding="utf-8")
+    again = quiresmith.tools.claims_seed("01-tides", path=str(project))
+    assert (again["rows_added"], again["sources_added"]) == (0, 0)
+    assert ledger.read_text(encoding="utf-8") == before
+    chapter.write_text(
+        MANUSCRIPT.replace("# Tides\n", "# Tides\n\nNew fact [1].\n"), encoding="utf-8"
+    )
+    grown = quiresmith.tools.claims_seed("01-tides", path=str(project))
+    assert grown["rows_added"] == 1
+    assert ledger.read_text(encoding="utf-8").startswith(before)
+    assert json.loads(ledger.read_text("utf-8").splitlines()[-1])["id"] == "c-0005"
+
+
+def test_seed_refuses_the_verifier_as_writer(project):
+    (project / "chapters" / "01-tides.md").write_text(MANUSCRIPT, encoding="utf-8")
+    with pytest.raises(QuiresmithError):
+        quiresmith.tools.claims_seed(
+            "01-tides", path=str(project), written_by="verifier"
+        )
