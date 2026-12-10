@@ -1,4 +1,4 @@
-> built 2026-12-09 11:00 UTC from 372a36d (main) · quiresmith 0.0.3. Details: build_info.json
+> built 2026-12-10 05:56 UTC from dd7c1f8 (main) · quiresmith 0.0.4. Details: build_info.json
 
 # index.html.md
 
@@ -62,7 +62,7 @@ quiresmith team render
 
 ## The verifier
 
-Only the verifier may mark a claim checked, and it may not check a claim it wrote. Three layers keep it honest: the ledger’s data rules (`claims check`), a change rule on commits (a commit that marks claims checked must carry `Checked-by: verifier` and may touch only `claims/`), and a `PreToolUse` hook in the verifier’s own agent file that refuses writes outside `claims/`. A public build is refused while any of its claims is `unsupported`.
+Only the verifier may mark a claim checked, and it may not check a claim it wrote. Three layers keep it honest: the ledger’s data rules (`claims check`), a change rule on commits (a commit that marks claims checked must carry `Checked-by: verifier` and may touch only `claims/`; the verifier has no shell, so the session that called it makes that commit), and a `PreToolUse` hook in the verifier’s own agent file that refuses writes outside `claims/` (the project’s, or the same folder in another git worktree of it). A public build is refused while any of its claims is `unsupported`.
 
 ## Requirements
 
@@ -1264,7 +1264,7 @@ The current UTC time, to the second, ISO 8601 with a `Z`.
 
 # About this build
 
-This documentation was built on **2026-12-09 11:00 UTC** from commit <a href="https://github.com/thorwhalen/quiresmith/commit/372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82"><code>372a36d</code></a> on branch <code>main</code>, for **quiresmith 0.0.3** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 05:56 UTC** from commit <a href="https://github.com/thorwhalen/quiresmith/commit/dd7c1f88aa4218d58fb93994377f4c2ce1dd7f6a"><code>dd7c1f8</code></a> on branch <code>main</code>, for **quiresmith 0.0.4** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -1273,7 +1273,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/quiresmith/commit/372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82"><code>372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/quiresmith/commit/dd7c1f88aa4218d58fb93994377f4c2ce1dd7f6a"><code>dd7c1f88aa4218d58fb93994377f4c2ce1dd7f6a</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -1284,9 +1284,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/quiresmith</code>                                                          |
-| Run          | <a href="https://github.com/thorwhalen/quiresmith/actions/runs/48286727014">48286727014</a> |
+| Run          | <a href="https://github.com/thorwhalen/quiresmith/actions/runs/48483128878">48483128878</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82</code> (in the history of the built commit)  |
+| Event commit | <code>dd7c1f88aa4218d58fb93994377f4c2ce1dd7f6a</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -1311,13 +1311,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/quiresmith/0.0.3/">0.0.3</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/quiresmith/0.0.4/">0.0.4</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/quiresmith && cd quiresmith
-git checkout 372a36dd9dfb59358a8b27c7cbbfabcb1fe54c82
+git checkout dd7c1f88aa4218d58fb93994377f4c2ce1dd7f6a
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
