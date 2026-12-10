@@ -279,11 +279,12 @@ def check_commit(
 
     message = run("log", "-1", "--format=%B", rev)
     is_verifier = trailer.casefold() in message.casefold()
+    # paths as seen from the project, which may be a folder inside its repository
+    prefix = run("rev-parse", "--show-prefix").strip()
+    listing = run("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", rev)
     changed = [
-        f
-        for f in run(
-            "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", rev
-        ).splitlines()
+        f[len(prefix) :] if f.startswith(prefix) else f"/{f}"
+        for f in listing.splitlines()
         if f
     ]
     findings: list[dict] = []
@@ -306,11 +307,11 @@ def check_commit(
     for f in changed:
         if not (f.startswith("claims/") and f.endswith(".jsonl")):
             continue
-        after_done = runner([*git, "show", f"{rev}:{f}"])
+        after_done = runner([*git, "show", f"{rev}:./{f}"])
         after = (
             _rows_by_id(after_done.stdout or "") if after_done.returncode == 0 else {}
         )
-        before_done = runner([*git, "show", f"{rev}^:{f}"]) if has_parent else None
+        before_done = runner([*git, "show", f"{rev}^:./{f}"]) if has_parent else None
         before = (
             _rows_by_id(before_done.stdout or "")
             if before_done is not None and before_done.returncode == 0

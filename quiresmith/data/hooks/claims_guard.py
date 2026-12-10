@@ -19,7 +19,8 @@ ALLOWED = ("claims",)
 
 def _git(directory: str, *args: str) -> str:
     """Output of ``git -C directory args``, or ``""`` when git cannot answer."""
-    env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE")}
+    # no GIT_* variable may point the question at another repository
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     try:
         done = subprocess.run(
             ["git", "-C", directory, *args],
@@ -33,7 +34,7 @@ def _git(directory: str, *args: str) -> str:
     return done.stdout if done.returncode == 0 else ""
 
 
-def project_roots(project_dir: str) -> list[str]:
+def _project_roots(project_dir: str) -> list[str]:
     """The project folder, then its twin in every other git worktree of its repository."""
     root = os.path.realpath(project_dir)
     # the project may be a folder inside its repository
@@ -43,11 +44,12 @@ def project_roots(project_dir: str) -> list[str]:
         fields = block.split("\n")
         if any(f == "bare" or f.startswith("prunable") for f in fields):
             continue
-        roots += [
-            os.path.realpath(os.path.join(f[len("worktree ") :], prefix))
-            for f in fields
-            if f.startswith("worktree ")
-        ]
+        for field in fields:
+            if field.startswith("worktree "):
+                # only the worktree itself is resolved: a symlink committed at the
+                # project's subfolder must not move the allowed folder elsewhere
+                tree = os.path.realpath(field[len("worktree ") :])
+                roots.append(os.path.normpath(os.path.join(tree, prefix)))
     return roots
 
 
@@ -73,7 +75,7 @@ def verdict(payload: dict, project_dir: str) -> tuple[int, str]:
     rel = _relative(full, root)
     # git is asked only when the project's own folder does not already allow it
     if _allowed(rel) or any(
-        _allowed(_relative(full, other)) for other in project_roots(root)[1:]
+        _allowed(_relative(full, other)) for other in _project_roots(root)[1:]
     ):
         return 0, ""
     return 2, (
