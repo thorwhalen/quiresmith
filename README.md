@@ -37,6 +37,7 @@ Or just tell Claude Code "I want to write a book about tide pools": the `quiresm
 | `quiresmith labels [PATH]` | Create or update the labels (`gh label create --force`); `--dry-run` prints the commands |
 | `quiresmith map [PATH]` | Write the map tables into `AGENTS.md`; `--check` compares map, folders and file |
 | `quiresmith team render` / `upgrade` / `check` / `add` / `retire` | Render the team (a role pinned to an older version is reported `behind` and kept); move it to the installed base; report hand edits and broken anchors; add or retire one overlay item |
+| `quiresmith claims seed STEM` | Unchecked ledger rows and source entries from the numbered `[n]` citations and References section of `chapters/STEM.md`; only adds |
 | `quiresmith claims check` | The claim ledger's rules; `--commit REV` checks a commit against the change rule |
 | `quiresmith lint` | Chapter order, notes (ids, links, orphans, citations; code is skipped), claims, and editions, figures and in-page anchors through the book kit, with its statistics per chapter (visible words, figures, longest run without a visual) |
 | `quiresmith build` | `--edition human\|agent`, `--cut full\|public`, rendered by the book kit [bindmark](https://github.com/thorwhalen/bindmark) |

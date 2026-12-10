@@ -10,7 +10,7 @@ are hidden from the command line.
 from __future__ import annotations
 
 from . import claims as _claims
-from . import repomap, team
+from . import repomap, seeding, team
 from .build import build
 from .check import check
 from .install import install_skills
@@ -28,6 +28,7 @@ __all__ = [
     "team_add",
     "team_retire",
     "claims_check",
+    "claims_seed",
 ]
 
 
@@ -94,6 +95,11 @@ def claims_check(path: str = ".", *, commit: str | None = None) -> dict:
     return _claims.check(path)
 
 
+def claims_seed(stem: str, *, path: str = ".", written_by: str = "main") -> dict:
+    """Add unchecked ledger rows for the numbered citations of chapters/STEM.md."""
+    return seeding.seed(stem, path=path, written_by=written_by)
+
+
 #: The command tree. A callable is a command; a mapping is a group.
 COMMANDS = {
     "check": check,
@@ -108,7 +114,7 @@ COMMANDS = {
         "add": team_add,
         "retire": team_retire,
     },
-    "claims": {"check": claims_check},
+    "claims": {"check": claims_check, "seed": claims_seed},
     "lint": lint,
     "build": build,
     "install-skills": install_skills,
