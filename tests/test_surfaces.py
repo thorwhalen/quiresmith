@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from types import SimpleNamespace
@@ -244,6 +245,72 @@ def test_verifier_guard_allows_claims_only(project):
     refused = _guard(project, "chapters/01.md")
     assert refused.returncode == 2 and "claims/" in refused.stderr
     assert _guard(project, "claims/../chapters/01.md").returncode == 2
+
+
+def _git(where, *args):
+    ident = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    ident += ["-c", "commit.gpgsign=false"]
+    subprocess.run(["git", "-C", str(where), *ident, *args], check=True, env=env)
+
+
+@pytest.mark.skipif(not shutil.which("git"), reason="needs git")
+@pytest.mark.parametrize("sub", ["", "book"])
+def test_verifier_guard_allows_claims_in_a_worktree(tmp_path, project, sub):
+    repo = tmp_path / "repo"
+    shutil.copytree(project, repo / sub, dirs_exist_ok=True)
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+    tree = tmp_path / "elsewhere" / "tree"
+    _git(repo, "worktree", "add", "-q", "-b", "other", str(tree))
+    book = repo / sub
+    assert _guard(book, str(tree / sub / "claims" / "01.jsonl")).returncode == 0
+    assert _guard(book, str(tree / sub / "chapters" / "01.md")).returncode == 2
+    assert _guard(book, str(tree / sub / "claims/../AGENTS.md")).returncode == 2
+    # a repository of its own is not a worktree of this one
+    stranger = tmp_path / "stranger"
+    _git(tmp_path, "init", "-q", str(stranger))
+    assert _guard(book, str(stranger / sub / "claims" / "01.jsonl")).returncode == 2
+
+
+@pytest.mark.skipif(
+    not shutil.which("git") or os.name == "nt", reason="needs git and symlinks"
+)
+def test_verifier_guard_does_not_follow_a_symlinked_project_folder(tmp_path, project):
+    repo, outside = tmp_path / "repo", tmp_path / "outside"
+    shutil.copytree(project, repo / "book", dirs_exist_ok=True)
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+    tree = tmp_path / "tree"
+    _git(repo, "worktree", "add", "-q", "-b", "other", str(tree))
+    (tree / "book").rename(tree / "moved")
+    (outside / "claims").mkdir(parents=True)
+    (tree / "book").symlink_to(outside)
+    target = str(outside / "claims" / "01.jsonl")
+    assert _guard(repo / "book", target).returncode == 2
+
+
+@pytest.mark.skipif(not shutil.which("git"), reason="needs git")
+@pytest.mark.parametrize("sub", ["", "book"])
+def test_change_rule_in_a_project_inside_its_repository(tmp_path, project, sub):
+    repo = tmp_path / "repo"
+    book = repo / sub
+    shutil.copytree(project, book, dirs_exist_ok=True)
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+    ledger = book / "claims" / "01.jsonl"
+    ledger.write_text('{"id": "c-1", "status": "unchecked"}\n')
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "draft")
+    ledger.write_text('{"id": "c-1", "status": "supported"}\n')
+    _git(repo, "commit", "-qam", "sneaky")
+    sneaky = quiresmith.claims.check_commit(str(book))
+    assert [f["rule"] for f in sneaky["findings"]] == ["checked-outside-verifier"]
+    _git(repo, "commit", "--amend", "-qm", "checked\n\nChecked-by: verifier")
+    assert quiresmith.claims.check_commit(str(book))["ok"]
 
 
 def test_verifier_agent_names_the_guard(project):

@@ -22,5 +22,6 @@ The main session is the managing editor: it routes, it drafts, and it is the onl
    - `researcher`, `editor`, `verifier`, `figure-maker`: hand the subagent the issue number, the output file and the question. Give the verifier the claim ids and source keys only, never the writer's reasoning.
    - `main`: do it here. Drafting needs the owner.
    - `skill:<verb>`: follow the `quiresmith-<verb>` skill.
+   - After `verifier`: you commit its work (it has no shell). Commit your own ledger changes before calling it; afterwards `git add claims/`, commit only that with the trailer `Checked-by: verifier`, and run `quiresmith claims check --commit HEAD`. Do not edit its rows; send findings back to it.
 5. When the subagent returns, run the `then` role if there is one, then `quiresmith lint` and `quiresmith claims check`.
 6. Comment on the issue with what was done and what is left. Close it only when the work is checked (`command -v ge >/dev/null && ge set-status OWNER/REPO N done`, else `gh issue close N`). If the owner must decide something, add `needs-human` with the question in the comment.
