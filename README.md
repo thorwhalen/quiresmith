@@ -56,7 +56,7 @@ quiresmith team render
 
 ## The verifier
 
-Only the verifier may mark a claim checked, and it may not check a claim it wrote. Three layers keep it honest: the ledger's data rules (`claims check`), a change rule on commits (a commit that marks claims checked must carry `Checked-by: verifier` and may touch only `claims/`), and a `PreToolUse` hook in the verifier's own agent file that refuses writes outside `claims/`. A public build is refused while any of its claims is `unsupported`.
+Only the verifier may mark a claim checked, and it may not check a claim it wrote. Three layers keep it honest: the ledger's data rules (`claims check`), a change rule on commits (a commit that marks claims checked must carry `Checked-by: verifier` and may touch only `claims/`; the verifier has no shell, so the session that called it makes that commit), and a `PreToolUse` hook in the verifier's own agent file that refuses writes outside `claims/`. A public build is refused while any of its claims is `unsupported`.
 
 ## Requirements
 

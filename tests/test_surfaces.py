@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from types import SimpleNamespace
@@ -244,6 +245,31 @@ def test_verifier_guard_allows_claims_only(project):
     refused = _guard(project, "chapters/01.md")
     assert refused.returncode == 2 and "claims/" in refused.stderr
     assert _guard(project, "claims/../chapters/01.md").returncode == 2
+
+
+def _git(where, *args):
+    ident = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run(["git", "-C", str(where), *ident, *args], check=True)
+
+
+@pytest.mark.skipif(not shutil.which("git"), reason="needs git")
+@pytest.mark.parametrize("sub", ["", "book"])
+def test_verifier_guard_allows_claims_in_a_worktree(tmp_path, project, sub):
+    repo = tmp_path / "repo"
+    shutil.copytree(project, repo / sub, dirs_exist_ok=True)
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+    tree = tmp_path / "elsewhere" / "tree"
+    _git(repo, "worktree", "add", "-q", "-b", "other", str(tree))
+    book = repo / sub
+    assert _guard(book, str(tree / sub / "claims" / "01.jsonl")).returncode == 0
+    assert _guard(book, str(tree / sub / "chapters" / "01.md")).returncode == 2
+    assert _guard(book, str(tree / sub / "claims/../AGENTS.md")).returncode == 2
+    # a repository of its own is not a worktree of this one
+    stranger = tmp_path / "stranger"
+    _git(tmp_path, "init", "-q", str(stranger))
+    assert _guard(book, str(stranger / sub / "claims" / "01.jsonl")).returncode == 2
 
 
 def test_verifier_agent_names_the_guard(project):
