@@ -52,7 +52,7 @@ tests/
 
 Copier's update model (regenerate from the old template, diff, re-apply, with conflicts inline or as reject files [5]) solves a problem this design avoids. Because the shared mechanic lives in the package, a project holds only its own instance and files the package can regenerate. Every file the scaffold writes belongs to one of two classes:
 
-- **Tool-owned**, regenerated from data by `quiresmith sync` and never edited by hand: the map table in `AGENTS.md`, the label set, the issue forms, the rendered agent and skill files, and the package's hook entries in `.claude/settings.json`.
+- **Tool-owned**, regenerated from data by `quiresmith sync` and never edited by hand: the map table in `AGENTS.md`, the label set, the issue forms, the rendered agent and skill files, and the package's hook entries in `.claude/settings.json`. An issue form quiresmith did not write (an adopted repository's own `config.yml`), or one edited since, is kept and reported; `sync --force` replaces it. The hashes of the forms it wrote are in `.github/ISSUE_TEMPLATE/.quiresmith-forms.json`.
 - **Project-owned** from the moment it is created: chapters, notes, the overlay files, the house style, the path-scoped rule files, `CLAUDE.md` notes.
 
 A file `.quiresmith.yaml` records the answers given at setup and the version that last synced. There is nothing to three-way merge. Copier (MIT) stays the named replacement behind the `template=` seam for the day project-owned files need template updates.
