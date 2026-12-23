@@ -33,7 +33,7 @@ Or just tell Claude Code "I want to write a book about tide pools": the `quiresm
 |---|---|
 | `quiresmith check` | Is this machine ready? Each missing piece comes with its install command |
 | `quiresmith init [PATH]` | Lay out a new project, or adopt an existing folder: never moves or overwrites a file. `--create-repo` also runs `gh repo create --private` |
-| `quiresmith sync [PATH]` | Regenerate every tool-owned file (map tables, issue forms, agents, skills, the verifier's guard) |
+| `quiresmith sync [PATH]` | Regenerate every tool-owned file (map tables, issue forms, agents, skills, the verifier's guard); a file it did not write, or one edited since, is kept and reported (`--force` replaces it) |
 | `quiresmith labels [PATH]` | Create or update the labels (`gh label create --force`); `--dry-run` prints the commands |
 | `quiresmith map [PATH]` | Write the map tables into `AGENTS.md`; `--check` compares map, folders and file |
 | `quiresmith team render` / `upgrade` / `check` / `add` / `retire` | Render the team (a role pinned to an older version is reported `behind` and kept); move it to the installed base; report hand edits and broken anchors; add or retire one overlay item |

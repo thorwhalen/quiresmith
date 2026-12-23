@@ -7,7 +7,9 @@ Every file the scaffold writes belongs to one of two classes (ADR 0002):
   such a file only when it is missing, so running it in a folder that already has
   content (adopting a manuscript) moves and overwrites nothing.
 - **tool-owned**, regenerated from data by :func:`sync`: the map region of
-  ``AGENTS.md``, the issue forms, the rendered agents, skills and hook.
+  ``AGENTS.md``, the issue forms, the rendered agents, skills and hook. A tool-owned
+  file that quiresmith did not write, or that was edited since, is kept and reported
+  (``--force`` replaces it): an adopted repository's own issue forms stay as they are.
 
 The template is a folder (``data/template``) whose ``dot-`` prefixed names become
 dot-names, with ``$title``-style placeholders filled by :class:`string.Template`.
@@ -20,6 +22,7 @@ that is missing or empty: an adopted folder that already holds files gets none.
 from __future__ import annotations
 
 import datetime as _dt
+import json
 import re
 import shutil
 from pathlib import Path
@@ -34,7 +37,9 @@ from .util import (
     Runner,
     data_path,
     dump_yaml,
+    finding,
     package_version,
+    sha256_text,
     subprocess_runner,
 )
 
@@ -43,6 +48,7 @@ __all__ = ["init", "sync", "slugify"]
 _TEXT_SUFFIXES = {".md", ".yaml", ".yml", ".json", ".jsonl", ".txt", ""}
 _KEEP_FILE = ".gitkeep"
 _NOT_CONTENT = {".DS_Store"}
+_FORMS_RECORD = ".quiresmith-forms.json"  # beside the forms: name -> sha256 written
 
 
 def slugify(text: str) -> str:
@@ -198,34 +204,74 @@ def _repo_commands(
     ]
 
 
-def _sync_issue_forms(project: Path) -> list[dict]:
-    """Write one issue form per label that has a ``form`` (tool-owned, from the label list)."""
-    out = []
+def _read_forms_record(path: Path) -> dict:
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        return {}
+    return record if isinstance(record, dict) else {}
+
+
+def _sync_issue_forms(project: Path, *, force: bool = False) -> tuple[list, list]:
+    """Write one issue form per label that has a ``form``; keep forms quiresmith did not write.
+
+    A form is quiresmith's when its text has the hash recorded in ``.quiresmith-forms.json``
+    (beside the forms) the last time quiresmith wrote it, or equals the current rendering
+    (forms written before the record existed). Any other form on disk, such as an adopted
+    repository's own ``config.yml`` or a hand edit, is kept and reported as
+    ``foreign-form``; ``force`` replaces it. Returns ``(file actions, findings)``.
+    """
+    files, findings, written = [], [], {}
     target = project / ".github" / "ISSUE_TEMPLATE"
+    record_path = target / _FORMS_RECORD
+    record = _read_forms_record(record_path)
     for name, text in issue_forms(label_set(project)).items():
         dst = target / name
-        if dst.exists() and dst.read_text(encoding="utf-8") == text:
-            out.append({"file": rel_posix(dst, project), "action": "unchanged"})
+        rel = rel_posix(dst, project)
+        current = dst.read_text(encoding="utf-8") if dst.exists() else None
+        if current == text:
+            written[name] = sha256_text(text)
+            files.append({"file": rel, "action": "unchanged"})
+            continue
+        ours = current is None or sha256_text(current) == record.get(name)
+        if not ours and not force:
+            files.append({"file": rel, "action": "skipped"})
+            findings.append(
+                finding(
+                    "warning",
+                    "foreign-form",
+                    f"{name} was not written by quiresmith or was edited since; "
+                    "kept. Use `quiresmith sync --force` to replace it",
+                    file=rel,
+                )
+            )
             continue
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(text, encoding="utf-8")
-        out.append({"file": rel_posix(dst, project), "action": "update"})
-    return out
+        written[name] = sha256_text(text)
+        files.append({"file": rel, "action": "update"})
+    if written != record:
+        record_path.parent.mkdir(parents=True, exist_ok=True)
+        record_path.write_text(
+            json.dumps(written, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+    return files, findings
 
 
 def sync(path: str = ".", *, force: bool = False) -> dict:
     """Regenerate every tool-owned file: the map region, issue forms, agents, skills, hook.
 
     Never touches a project-owned file (``.quiresmith.yaml`` included: the versions the
-    team was rendered from are in ``team/team.yaml``).
+    team was rendered from are in ``team/team.yaml``), and keeps a tool-owned file that
+    quiresmith did not write or that was edited since, unless ``force``.
     """
     project = Path(path).expanduser().resolve()
     files = [repomap.write_map(project)]
-    files += _sync_issue_forms(project)
+    forms, form_findings = _sync_issue_forms(project, force=force)
     rendered = team.render(project, force=force)
     return {
         "ok": rendered["ok"],
-        "files": files,
+        "files": files + forms,
         "team": rendered["rendered"],
-        "findings": rendered["findings"],
+        "findings": form_findings + rendered["findings"],
     }
