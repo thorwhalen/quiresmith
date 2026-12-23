@@ -71,5 +71,47 @@ def test_a_form_equal_to_the_rendering_is_adopted(project):
     record = _form(project, ".quiresmith-forms.json")
     record.unlink()
     result = quiresmith.sync(str(project))
-    assert {f["action"] for f in result["files"][1:]} == {"unchanged"}
+    forms = [f for f in result["files"] if "ISSUE_TEMPLATE" in f["file"]]
+    assert {f["action"] for f in forms} == {"unchanged"}
     assert record.exists()
+
+
+def test_a_project_synced_before_the_record_keeps_getting_its_forms(project):
+    """No record yet but rendered agents: the forms on disk are quiresmith's, as before."""
+    _form(project, ".quiresmith-forms.json").unlink()
+    figure = _form(project, "figure.yml")
+    figure.write_text("name: Figure\n# from an older label list\n")
+    result = quiresmith.sync(str(project))
+    assert {f["file"]: f["action"] for f in result["files"]}[
+        ".github/ISSUE_TEMPLATE/figure.yml"
+    ] == "update"
+    assert "older label list" not in figure.read_text()
+    assert not [f for f in result["findings"] if f["rule"] == "foreign-form"]
+
+
+def test_a_corrupt_record_keeps_every_form_that_differs(project):
+    _form(project, ".quiresmith-forms.json").write_text("not json")
+    figure = _form(project, "figure.yml")
+    figure.write_text(figure.read_text() + "# ours\n")
+    result = quiresmith.sync(str(project))
+    assert figure.read_text().endswith("# ours\n")
+    assert [f["file"] for f in result["findings"] if f["rule"] == "foreign-form"] == [
+        ".github/ISSUE_TEMPLATE/figure.yml"
+    ]
+
+
+def test_a_form_whose_label_lost_it_stays_ours(project):
+    config = project / ".quiresmith.yaml"
+    before = config.read_text()
+    config.write_text(before + "labels:\n  - {name: idea, form: []}\n")
+    quiresmith.sync(str(project))
+    assert _form(project, "idea.yml").exists()  # left on disk, as before
+    config.write_text(
+        before
+        + "labels:\n"
+        + "  - name: idea\n"
+        + "    form: [{id: idea, label: Back again, required: true}]\n"
+    )
+    result = quiresmith.sync(str(project))
+    assert "label: Back again" in _form(project, "idea.yml").read_text()
+    assert not [f for f in result["findings"] if f["rule"] == "foreign-form"]
