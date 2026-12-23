@@ -162,6 +162,9 @@ def init(
             "files": actions,
             "commands": commands,
         }
+    record = project / ".github" / "ISSUE_TEMPLATE" / _FORMS_RECORD
+    if not record.exists() and not _has_rendered_agents(project):
+        _write_forms_record(record, {})  # never synced: forms already here are its own
     synced = sync(project)
     ran = []
     for argv in commands:
@@ -226,13 +229,15 @@ def _sync_issue_forms(project: Path, *, force: bool = False) -> tuple[list, list
     """Write one issue form per label that has a ``form``; keep forms quiresmith did not write.
 
     A form is quiresmith's when its text has the hash recorded in ``.quiresmith-forms.json``
-    (beside the forms) the last time quiresmith wrote it, or equals the current rendering.
-    A project synced before the record existed (it has rendered agents but no record) has
-    its forms taken as quiresmith's once, as they always were. Any other form on disk,
-    such as an adopted repository's own ``config.yml`` or a hand edit, is kept and
-    reported as a ``foreign-form`` warning (a warning, not an error as for a hand-edited
-    agent: keeping a repository's own form is the expected outcome of adopting it);
-    ``force`` replaces it. Returns ``(file actions, findings)``.
+    (beside the forms; commit it) the last time quiresmith wrote it, or equals the current
+    rendering. A project synced before the record existed (rendered agents, no record)
+    has its forms taken as quiresmith's once, as they always were, with an ``info``
+    finding naming each. :func:`init` starts the record of a project never synced, so an
+    adopted repository's forms are never taken that way. Any other form on disk, such as
+    an adopted repository's own ``config.yml`` or a hand edit, is kept and reported as a
+    ``foreign-form`` warning (a warning, not an error as for a hand-edited agent: keeping
+    a repository's own form is the expected outcome of adopting it); ``force`` replaces
+    it. Returns ``(file actions, findings)``.
     """
     files, findings, written = [], [], {}
     target = project / ".github" / "ISSUE_TEMPLATE"
@@ -248,10 +253,10 @@ def _sync_issue_forms(project: Path, *, force: bool = False) -> tuple[list, list
             written[name] = sha256_text(text)
             files.append({"file": rel, "action": "unchanged"})
             continue
-        ours = (
-            current is None or synced_before or sha256_text(current) == record.get(name)
-        )
-        if not ours and not force:
+        ours = current is None or sha256_text(current) == record.get(name)
+        if not ours and not force and not synced_before:
+            if name in record:  # an edit reverted later is ours again
+                written[name] = record[name]
             files.append({"file": rel, "action": "skipped"})
             findings.append(
                 finding(
@@ -263,6 +268,16 @@ def _sync_issue_forms(project: Path, *, force: bool = False) -> tuple[list, list
                 )
             )
             continue
+        if not ours and not force:
+            findings.append(
+                finding(
+                    "info",
+                    "forms-record-missing",
+                    f"{name}: no {_FORMS_RECORD} yet, so the form an earlier sync "
+                    "wrote was regenerated; the record now lists it",
+                    file=rel,
+                )
+            )
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(text, encoding="utf-8")
         written[name] = sha256_text(text)
@@ -272,12 +287,17 @@ def _sync_issue_forms(project: Path, *, force: bool = False) -> tuple[list, list
         if name not in forms and dst.is_file():
             if sha256_text(dst.read_text(encoding="utf-8")) == digest:
                 written[name] = digest
-    if written != record:
-        record_path.parent.mkdir(parents=True, exist_ok=True)
-        record_path.write_text(
-            json.dumps(written, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-        )
+    if written != record or not record_path.exists():
+        _write_forms_record(record_path, written)
+        files.append({"file": rel_posix(record_path, project), "action": "update"})
     return files, findings
+
+
+def _write_forms_record(path: Path, record: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
 
 def sync(path: str = ".", *, force: bool = False) -> dict:

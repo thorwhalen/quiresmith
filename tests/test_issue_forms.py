@@ -71,7 +71,7 @@ def test_a_form_equal_to_the_rendering_is_adopted(project):
     record = _form(project, ".quiresmith-forms.json")
     record.unlink()
     result = quiresmith.sync(str(project))
-    forms = [f for f in result["files"] if "ISSUE_TEMPLATE" in f["file"]]
+    forms = [f for f in result["files"] if f["file"].endswith(".yml")]
     assert {f["action"] for f in forms} == {"unchanged"}
     assert record.exists()
 
@@ -114,4 +114,44 @@ def test_a_form_whose_label_lost_it_stays_ours(project):
     )
     result = quiresmith.sync(str(project))
     assert "label: Back again" in _form(project, "idea.yml").read_text()
+    assert not [f for f in result["findings"] if f["rule"] == "foreign-form"]
+
+
+def test_a_repo_with_every_form_of_its_own_keeps_them_on_the_next_sync(tmp_path):
+    root = tmp_path / "manuscript"
+    names = ["config.yml", "draft.yml", "figure.yml", "idea.yml", "research.yml"]
+    names += ["verify.yml"]
+    _form(root, "config.yml").parent.mkdir(parents=True)
+    for name in names:
+        _form(root, name).write_text(f"name: our own {name}\n")
+    quiresmith.init(str(root), title="Tides")
+    quiresmith.sync(str(root))
+    for name in names:
+        assert _form(root, name).read_text() == f"name: our own {name}\n"
+
+
+def test_taking_forms_of_an_earlier_sync_is_reported(project):
+    _form(project, ".quiresmith-forms.json").unlink()
+    _form(project, "figure.yml").write_text("name: Figure\n")
+    result = quiresmith.sync(str(project))
+    assert [
+        f["file"] for f in result["findings"] if f["rule"] == "forms-record-missing"
+    ] == [".github/ISSUE_TEMPLATE/figure.yml"]
+
+
+def test_a_reverted_edit_is_ours_again(project):
+    figure = _form(project, "figure.yml")
+    original = figure.read_text()
+    figure.write_text(original + "# a note\n")
+    quiresmith.sync(str(project))  # kept, reported
+    figure.write_text(original)
+    config = project / ".quiresmith.yaml"
+    config.write_text(
+        config.read_text()
+        + "labels:\n"
+        + "  - name: figure\n"
+        + "    form: [{id: figure, label: A new figure field, required: true}]\n"
+    )
+    result = quiresmith.sync(str(project))
+    assert "A new figure field" in figure.read_text()
     assert not [f for f in result["findings"] if f["rule"] == "foreign-form"]
