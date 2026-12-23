@@ -9,7 +9,10 @@ Every file the scaffold writes belongs to one of two classes (ADR 0002):
   such a file only when it is missing, so running it in a folder that already has
   content (adopting a manuscript) moves and overwrites nothing.
 - **tool-owned**, regenerated from data by [`sync()`](#quiresmith.scaffold.sync): the map region of
-  `AGENTS.md`, the issue forms, the rendered agents, skills and hook.
+  `AGENTS.md`, the issue forms, the rendered agents, skills and hook. An issue form,
+  agent, skill or hook file that quiresmith did not write, or that was edited since, is
+  kept and reported (`--force` replaces it): an adopted repository’s own issue forms
+  stay as they are.
 
 The template is a folder (`data/template`) whose `dot-` prefixed names become
 dot-names, with `$title`-style placeholders filled by [`string.Template`](https://docs.python.org/3/library/string.html#string.Template).
@@ -49,12 +52,14 @@ A repository-friendly name.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### quiresmith.scaffold.sync(path='.', , force=False)
+### quiresmith.scaffold.sync(path='.', `*`, force=False)
 
 Regenerate every tool-owned file: the map region, issue forms, agents, skills, hook.
 
 Never touches a project-owned file (`.quiresmith.yaml` included: the versions the
-team was rendered from are in `team/team.yaml`).
+team was rendered from are in `team/team.yaml`), and keeps an issue form, agent,
+skill or hook file that quiresmith did not write or that was edited since, unless
+`force` (which replaces all of them).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)

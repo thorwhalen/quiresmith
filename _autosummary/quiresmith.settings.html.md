@@ -79,7 +79,7 @@ The project’s `.quiresmith.yaml` as a mapping (empty when there is none).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.settings.routes(project=None, , labels=None)
+### quiresmith.settings.routes(project=None, `*`, labels=None)
 
 `{kind: {to, then}}` for every label that carries a route.
 

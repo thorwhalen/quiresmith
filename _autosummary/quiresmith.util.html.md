@@ -174,7 +174,7 @@ Hex SHA-256 of a text.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### quiresmith.util.subprocess_runner(argv, , cwd=None)
+### quiresmith.util.subprocess_runner(argv, `*`, cwd=None)
 
 The default runner: run `argv`, capture text output, never raise on status.
 

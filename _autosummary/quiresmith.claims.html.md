@@ -39,7 +39,7 @@ commit may touch only `claims/`.
 
 Statuses only the verifier may set.
 
-### quiresmith.claims.check(path='.', , settings=None)
+### quiresmith.claims.check(path='.', `*`, settings=None)
 
 Check every ledger under `claims/`; return a report with counts by status.
 
@@ -57,7 +57,7 @@ outside `claims/`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.claims.check_rows(rows, , ledger, project='.', settings=None)
+### quiresmith.claims.check_rows(rows, `*`, ledger, project='.', settings=None)
 
 Findings for `(line, row)` pairs from one ledger file.
 

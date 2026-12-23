@@ -18,7 +18,7 @@ label list ([`quiresmith.settings.label_set()`](quiresmith.settings.html.md#quir
 | [`check_map`](#quiresmith.repomap.check_map)([project, target, settings]) | Compare the map with the folders and with `target`; return a report.                  |
 | [`validate_map`](#quiresmith.repomap.validate_map)(data)                     | Problems with a map against `data/map.schema.json` (the subset it uses).              |
 
-### quiresmith.repomap.check_map(project='.', , target='AGENTS.md', settings=None)
+### quiresmith.repomap.check_map(project='.', `*`, target='AGENTS.md', settings=None)
 
 Compare the map with the folders and with `target`; return a report.
 
@@ -65,7 +65,7 @@ Problems with a map against `data/map.schema.json` (the subset it uses).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### quiresmith.repomap.write_map(project='.', , target='AGENTS.md')
+### quiresmith.repomap.write_map(project='.', `*`, target='AGENTS.md')
 
 Regenerate the map region of `target`. Idempotent; text outside the markers is kept.
 

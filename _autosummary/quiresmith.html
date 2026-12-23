@@ -452,7 +452,9 @@ in reading order (<code class="docutils literal notranslate"><span class="pre">{
 <span class="sig-prename descclassname"><span class="pre">quiresmith.</span></span><span class="sig-name descname"><span class="pre">sync</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'.'</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/quiresmith/scaffold.html#sync"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#quiresmith.sync" title="Link to this definition">#</a></dt>
 <dd><p>Regenerate every tool-owned file: the map region, issue forms, agents, skills, hook.</p>
 <p>Never touches a project-owned file (<code class="docutils literal notranslate"><span class="pre">.quiresmith.yaml</span></code> included: the versions the
-team was rendered from are in <code class="docutils literal notranslate"><span class="pre">team/team.yaml</span></code>).</p>
+team was rendered from are in <code class="docutils literal notranslate"><span class="pre">team/team.yaml</span></code>), and keeps an issue form, agent,
+skill or hook file that quiresmith did not write or that was edited since, unless
+<code class="docutils literal notranslate"><span class="pre">force</span></code> (which replaces all of them).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
@@ -615,7 +617,7 @@ broken anchor is held on its old file and old version; the others still move.</p
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=8c5712d9"></script>
+      <script src="../_static/documentation_options.js?v=282f96c0"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

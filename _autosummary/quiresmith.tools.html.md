@@ -38,21 +38,21 @@ the seams (`render`,
 * **Type:**
   Keyword arguments that are not command-line options
 
-### quiresmith.tools.claims_check(path='.', , commit=None)
+### quiresmith.tools.claims_check(path='.', `*`, commit=None)
 
 Check the claim ledgers’ data rules; with –commit REV, check that commit’s change rule.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.tools.map_(path='.', , check=False)
+### quiresmith.tools.map_(path='.', `*`, check=False)
 
 Write the map tables into AGENTS.md from map.yaml; with –check, only compare.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.tools.team_add(role, text='', , path='.', kind='add', heading=None, quote=None, reason='', origin='', cls='instance', by='team-skill')
+### quiresmith.tools.team_add(role, text='', `*`, path='.', kind='add', heading=None, quote=None, reason='', origin='', cls='instance', by='team-skill')
 
 Add one overlay item to ROLE (kind add|override|remove), with its reason and origin.
 
@@ -66,21 +66,21 @@ Report hand-edited generated files, overlay problems and roles behind the instal
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.tools.team_render(path='.', , role=None, force=False)
+### quiresmith.tools.team_render(path='.', `*`, role=None, force=False)
 
 Render role agents and project skills from the package bases and team/overlays/.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.tools.team_retire(role, item_id, , path='.', reason='', by='team-skill')
+### quiresmith.tools.team_retire(role, item_id, `*`, path='.', reason='', by='team-skill')
 
 Retire one overlay item of ROLE.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.tools.team_upgrade(path='.', , role=None, force=False)
+### quiresmith.tools.team_upgrade(path='.', `*`, role=None, force=False)
 
 Render roles and skills from the installed base and move their pinned versions.
 

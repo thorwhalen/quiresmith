@@ -30,7 +30,7 @@ are applied only when they carry `approved_by`.
 | [`add`](#quiresmith.team.add)(role[, text, project, kind, heading, ...])    | Add ONE item to a role's overlay and record it in the ledger.                          |
 | [`retire`](#quiresmith.team.retire)(role, item_id, \*[, project, reason, by])  | Retire one overlay item (it stays in the file, with `status: retired`).                |
 
-### quiresmith.team.add(role, text='', , project='.', kind='add', heading=None, quote=None, reason='', origin='', cls='instance', item_id=None, by='team-skill', roles_dir=None)
+### quiresmith.team.add(role, text='', `*`, project='.', kind='add', heading=None, quote=None, reason='', origin='', cls='instance', item_id=None, by='team-skill', roles_dir=None)
 
 Add ONE item to a role’s overlay and record it in the ledger. Does not render.
 
@@ -52,7 +52,7 @@ Names of the roles the package ships (or that `roles_dir` holds).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### quiresmith.team.check(project='.', , settings=None, roles_dir=None, skills_dir=None)
+### quiresmith.team.check(project='.', `*`, settings=None, roles_dir=None, skills_dir=None)
 
 Check the team without writing: overlays, hand edits, roles behind the installed base.
 
@@ -68,7 +68,7 @@ Check the team without writing: overlays, hand edits, roles behind the installed
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### quiresmith.team.lint_overlay(overlay, base_meta, base_body, , role=None, limits=None)
+### quiresmith.team.lint_overlay(overlay, base_meta, base_body, `*`, role=None, limits=None)
 
 Findings for one overlay against its base: schema, ids, anchors, budget, widening.
 
@@ -89,7 +89,7 @@ The skills rendered into every project: the folders of `data/project_skills/`.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### quiresmith.team.render(project='.', , roles=None, force=False, upgrade=False, by='quiresmith', settings=None, roles_dir=None, skills_dir=None)
+### quiresmith.team.render(project='.', `*`, roles=None, force=False, upgrade=False, by='quiresmith', settings=None, roles_dir=None, skills_dir=None)
 
 Render every role agent and project skill into `project/.claude/`. Idempotent.
 
@@ -106,14 +106,14 @@ twice changes nothing, the ledger included.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.team.render_role(role, overlay=None, , roles_dir=None, limits=None)
+### quiresmith.team.render_role(role, overlay=None, `*`, roles_dir=None, limits=None)
 
 The text of `.claude/agents/<role>.md` for a base and an (optional) overlay.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### quiresmith.team.retire(role, item_id, , project='.', reason='', by='team-skill')
+### quiresmith.team.retire(role, item_id, `*`, project='.', reason='', by='team-skill')
 
 Retire one overlay item (it stays in the file, with `status: retired`).
 

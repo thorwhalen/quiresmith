@@ -87,7 +87,7 @@ external programs; `which` and `find_module` are test hooks.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.check_claims(path='.', , settings=None)
+### quiresmith.check_claims(path='.', `*`, settings=None)
 
 Check every ledger under `claims/`; return a report with counts by status.
 
@@ -105,7 +105,7 @@ outside `claims/`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.check_map(project='.', , target='AGENTS.md', settings=None)
+### quiresmith.check_map(project='.', `*`, target='AGENTS.md', settings=None)
 
 Compare the map with the folders and with `target`; return a report.
 
@@ -146,7 +146,7 @@ Idempotent: `ok` when already current. Returns one row per (home, skill).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### quiresmith.label_commands(entries, , repo=None)
+### quiresmith.label_commands(entries, `*`, repo=None)
 
 One `gh label create ... --force` argument list per label.
 
@@ -199,24 +199,26 @@ The check settings: `data/checks.yaml` with the project’s `checks:` over it.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.render_role(role, overlay=None, , roles_dir=None, limits=None)
+### quiresmith.render_role(role, overlay=None, `*`, roles_dir=None, limits=None)
 
 The text of `.claude/agents/<role>.md` for a base and an (optional) overlay.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### quiresmith.sync(path='.', , force=False)
+### quiresmith.sync(path='.', `*`, force=False)
 
 Regenerate every tool-owned file: the map region, issue forms, agents, skills, hook.
 
 Never touches a project-owned file (`.quiresmith.yaml` included: the versions the
-team was rendered from are in `team/team.yaml`).
+team was rendered from are in `team/team.yaml`), and keeps an issue form, agent,
+skill or hook file that quiresmith did not write or that was edited since, unless
+`force` (which replaces all of them).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.team_add(role, text='', , project='.', kind='add', heading=None, quote=None, reason='', origin='', cls='instance', item_id=None, by='team-skill', roles_dir=None)
+### quiresmith.team_add(role, text='', `*`, project='.', kind='add', heading=None, quote=None, reason='', origin='', cls='instance', item_id=None, by='team-skill', roles_dir=None)
 
 Add ONE item to a role’s overlay and record it in the ledger. Does not render.
 
@@ -226,7 +228,7 @@ does not resolve against the base), so a bad item never reaches the file.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.team_check(project='.', , settings=None, roles_dir=None, skills_dir=None)
+### quiresmith.team_check(project='.', `*`, settings=None, roles_dir=None, skills_dir=None)
 
 Check the team without writing: overlays, hand edits, roles behind the installed base.
 
@@ -235,7 +237,7 @@ Check the team without writing: overlays, hand edits, roles behind the installed
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.team_render(project='.', , roles=None, force=False, upgrade=False, by='quiresmith', settings=None, roles_dir=None, skills_dir=None)
+### quiresmith.team_render(project='.', `*`, roles=None, force=False, upgrade=False, by='quiresmith', settings=None, roles_dir=None, skills_dir=None)
 
 Render every role agent and project skill into `project/.claude/`. Idempotent.
 
@@ -252,7 +254,7 @@ twice changes nothing, the ledger included.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.team_retire(role, item_id, , project='.', reason='', by='team-skill')
+### quiresmith.team_retire(role, item_id, `*`, project='.', reason='', by='team-skill')
 
 Retire one overlay item (it stays in the file, with `status: retired`).
 
@@ -269,7 +271,7 @@ broken anchor is held on its old file and old version; the others still move.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### quiresmith.write_map(project='.', , target='AGENTS.md')
+### quiresmith.write_map(project='.', `*`, target='AGENTS.md')
 
 Regenerate the map region of `target`. Idempotent; text outside the markers is kept.
 
