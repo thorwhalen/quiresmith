@@ -281,30 +281,36 @@ def check_commit(
     is_verifier = trailer.casefold() in message.casefold()
     # paths as seen from the project, which may be a folder inside its repository
     prefix = run("rev-parse", "--show-prefix").strip()
-    listing = run("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", rev)
-    changed = [
-        f[len(prefix) :] if f.startswith(prefix) else f"/{f}"
-        for f in listing.splitlines()
-        if f
-    ]
+    # -z: otherwise git quotes a non-ASCII path, which then matches nothing
+    listing = run("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-z", rev)
+    names = [f for f in listing.split("\0") if f]
+    inside = [f[len(prefix) :] for f in names if f.startswith(prefix)]
+    outside = [f for f in names if not f.startswith(prefix)]  # repository-relative
+    if not (Path(path) / "claims").is_dir() and not any(
+        f.startswith("claims/") for f in inside
+    ):
+        raise QuiresmithError(
+            f"{path} holds no quiresmith project (no claims/ folder): "
+            "give the project's folder, which may be inside the repository"
+        )
+    changed = inside + outside
     findings: list[dict] = []
     if is_verifier:
-        for f in changed:
-            if not f.startswith("claims/"):
-                findings.append(
-                    finding(
-                        "error",
-                        "verifier-outside-claims",
-                        f"a verifier commit touches {f}",
-                        file=f,
-                        rev=rev,
-                    )
+        for f in outside + [f for f in inside if not f.startswith("claims/")]:
+            findings.append(
+                finding(
+                    "error",
+                    "verifier-outside-claims",
+                    f"a verifier commit touches {f}",
+                    file=f,
+                    rev=rev,
                 )
+            )
         return report(findings, rev=rev, verifier=True, files=changed)
     has_parent = (
         runner([*git, "rev-parse", "--verify", "--quiet", f"{rev}^"]).returncode == 0
     )
-    for f in changed:
+    for f in inside:
         if not (f.startswith("claims/") and f.endswith(".jsonl")):
             continue
         after_done = runner([*git, "show", f"{rev}:./{f}"])

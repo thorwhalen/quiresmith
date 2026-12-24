@@ -421,3 +421,58 @@ def test_only_the_setup_skill_is_user_level():
     # data/skills/ is what fleet tooling links into a user's Claude home; the project
     # skills are templates rendered into each project and must not live there.
     assert sorted(p.name for p in data_path("skills").iterdir()) == ["quiresmith-setup"]
+
+
+@pytest.mark.skipif(not shutil.which("git"), reason="needs git")
+@pytest.mark.parametrize("sub", ["", "livre-é"])
+def test_change_rule_reads_non_ascii_paths(tmp_path, project, sub):
+    repo = tmp_path / "repo"
+    book = repo / sub
+    shutil.copytree(project, book, dirs_exist_ok=True)
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+    ledger = book / "claims" / "01-marées.jsonl"
+    ledger.write_text('{"id": "c-1", "status": "unchecked"}\n', encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "draft")
+    ledger.write_text('{"id": "c-1", "status": "supported"}\n', encoding="utf-8")
+    _git(repo, "commit", "-qam", "sneaky")
+    sneaky = quiresmith.claims.check_commit(str(book))
+    assert [f["rule"] for f in sneaky["findings"]] == ["checked-outside-verifier"]
+    _git(repo, "commit", "--amend", "-qm", "checked\n\nChecked-by: verifier")
+    assert quiresmith.claims.check_commit(str(book))["ok"]
+
+
+@pytest.mark.skipif(not shutil.which("git"), reason="needs git")
+def test_commit_check_names_outside_files_from_the_repository_and_wants_a_project(
+    tmp_path, project
+):
+    repo = tmp_path / "repo"
+    shutil.copytree(project, repo / "book", dirs_exist_ok=True)
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+    (repo / "claims.md").write_text("x\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "checked\n\nChecked-by: verifier")
+    report = quiresmith.claims.check_commit(str(repo / "book"))
+    assert [f["file"] for f in report["findings"]] == ["claims.md"]
+    with pytest.raises(quiresmith.QuiresmithError, match="no quiresmith project"):
+        quiresmith.claims.check_commit(str(repo))
+
+
+@pytest.mark.skipif(not shutil.which("git"), reason="needs git")
+def test_guard_ignores_git_variables(tmp_path, project, monkeypatch):
+    repo = tmp_path / "repo"
+    shutil.copytree(project, repo, dirs_exist_ok=True)
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "init")
+    tree = tmp_path / "tree"
+    _git(repo, "worktree", "add", "-q", "-b", "other", str(tree))
+    stranger = tmp_path / "stranger"
+    _git(tmp_path, "init", "-q", str(stranger))
+    monkeypatch.setenv("GIT_DIR", str(stranger / ".git"))
+    monkeypatch.setenv("GIT_WORK_TREE", str(stranger))
+    assert _guard(repo, str(tree / "claims" / "01.jsonl")).returncode == 0
