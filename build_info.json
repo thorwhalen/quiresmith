@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T14:52:31Z",
+  "built_at": "2026-12-24T05:02:33Z",
   "package": {
     "name": "quiresmith",
-    "version": "0.0.5",
+    "version": "0.0.6",
     "display_name": "quiresmith",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "47e5079f56e57da55c629b8dfdddfcf04ec159eb",
-    "short_commit": "47e5079",
+    "commit": "57c363cdc78331f9277c167273e0c8ef51dc4340",
+    "short_commit": "57c363c",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/quiresmith",
-    "commit_url": "https://github.com/thorwhalen/quiresmith/commit/47e5079f56e57da55c629b8dfdddfcf04ec159eb",
+    "commit_url": "https://github.com/thorwhalen/quiresmith/commit/57c363cdc78331f9277c167273e0c8ef51dc4340",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/quiresmith",
-    "sha": "47e5079f56e57da55c629b8dfdddfcf04ec159eb",
+    "sha": "57c363cdc78331f9277c167273e0c8ef51dc4340",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51360906533",
-    "run_url": "https://github.com/thorwhalen/quiresmith/actions/runs/51360906533",
+    "run_id": "51513872579",
+    "run_url": "https://github.com/thorwhalen/quiresmith/actions/runs/51513872579",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.26",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.5",
+    "latest": "0.0.6",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/quiresmith && cd quiresmith\ngit checkout 47e5079f56e57da55c629b8dfdddfcf04ec159eb\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/quiresmith && cd quiresmith\ngit checkout 57c363cdc78331f9277c167273e0c8ef51dc4340\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

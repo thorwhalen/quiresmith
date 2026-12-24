@@ -64,7 +64,7 @@ Python 3.10+, `git`, the GitHub command line `gh` (logged in), and the book kit 
 
 ## Design
 
-The decisions and the research behind them are in [`docs/adr/`](docs/adr) and [`docs/research/general/`](docs/research/general). What is deliberately not in this release, and the gaps filed for neighbouring tools, is in [`docs/next.md`](docs/next.md).
+The decisions and the research behind them are in [`docs/adr/`]() and [`docs/research/general/`](). What is deliberately not in this release, and the gaps filed for neighbouring tools, is in [`docs/next.md`]().
 
 Seams (one keyword argument each, a working default, a named replacement): `render=` (the book kit for `build` and `lint`: bindmark; Pandoc, Typst or Quarto), `runner=` (the `gh` command line; a GitHub MCP server), `template=` (the built-in template folder; Copier), `install=` (a copy into each Claude home; a Claude Code plugin). v1 has no typeset PDF and no EPUB.
 

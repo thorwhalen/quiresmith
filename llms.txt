@@ -17,7 +17,7 @@
 - [quiresmith.tools](_autosummary/quiresmith.tools.html.md): The verbs quiresmith offers, as plain functions: the single list every surface is made from.
 - [quiresmith.util](_autosummary/quiresmith.util.html.md): Shared helpers: package data, YAML and front matter, file writes, and the runner seam.
 - [For AI agents](ai-agents.html.md): quiresmith ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 14:52 UTC from commit 47e5079 on branch main, for quiresm...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 05:02 UTC from commit 57c363c on branch main, for quiresm...
 
 ## Optional
 
