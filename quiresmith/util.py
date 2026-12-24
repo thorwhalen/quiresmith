@@ -166,7 +166,12 @@ def rel_posix(path: str | Path, root: str | Path) -> str:
 def subprocess_runner(argv: Sequence[str], *, cwd: str | Path | None = None) -> Any:
     """The default runner: run ``argv``, capture text output, never raise on status."""
     return subprocess.run(
-        list(argv), cwd=cwd, capture_output=True, text=True, check=False
+        list(argv),
+        cwd=cwd,
+        capture_output=True,
+        encoding="utf-8",  # what git writes, whatever the locale
+        errors="surrogateescape",  # a name that is not UTF-8 goes back to git unchanged
+        check=False,
     )
 
 
