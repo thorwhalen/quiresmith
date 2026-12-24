@@ -282,7 +282,9 @@ def check_commit(
     # paths as seen from the project, which may be a folder inside its repository
     prefix = run("rev-parse", "--show-prefix").strip()
     # -z: otherwise git quotes a non-ASCII path, which then matches nothing
-    listing = run("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-z", rev)
+    listing = run(
+        "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-z", rev
+    )
     names = [f for f in listing.split("\0") if f]
     inside = [f[len(prefix) :] for f in names if f.startswith(prefix)]
     outside = [f for f in names if not f.startswith(prefix)]  # repository-relative
